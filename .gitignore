@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.env
+*.log
+logs/
+data/runtime/
+vapid-keys.json
+push-subs.json
+push-state.json
+shares.json
+.detect-secrets.cfg

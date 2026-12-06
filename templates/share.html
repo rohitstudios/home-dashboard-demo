@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000">
+<title>{{TITLE}}</title>
+<style>
+:root{--bg:#000;--s1:#1C1C1E;--s2:#2C2C2E;--fg:#F5F5F7;--fg2:#8E8E93;--acc:#0A84FF;--track:rgba(255,255,255,.18)}
+@media (prefers-color-scheme:light){:root{--bg:#F2F2F7;--s1:#fff;--s2:#E5E5EA;--fg:#1C1C1E;--fg2:#6C6C70;--acc:#007AFF;--track:rgba(0,0,0,.15)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+.sheet{max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 24px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;min-height:100vh}
+.top-pill{align-self:center;font-size:12px;font-weight:600;color:var(--fg2);background:var(--s1);padding:4px 10px;border-radius:999px;margin-bottom:14px}
+.art-wrap{display:flex;justify-content:center;margin:4px 0 24px}
+.art{width:min(100%,320px);aspect-ratio:1;border-radius:14px;object-fit:cover;background:var(--s2);box-shadow:0 18px 50px rgba(0,0,0,.55);display:block}
+.date{font-size:12px;color:var(--fg2);margin:0 0 4px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:0 0 4px}
+.show{font-size:15px;color:var(--fg2);margin:0 0 18px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;accent-color:var(--fg)}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums;margin:6px 0 18px}
+.ctrls{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 22px}
+button{border:0;background:transparent;color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;padding:0;position:relative}
+button:active{background:var(--s1)}
+.play{width:72px;height:72px}
+.skip span{position:absolute;font-size:10px;font-weight:700;top:50%;left:50%;transform:translate(-50%,-38%)}
+.speed{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;min-width:52px;border-radius:10px}
+.desc{background:var(--s1);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45;white-space:pre-wrap}
+.back-home{margin-top:18px;text-align:center;font-size:14px}
+.back-home a{color:var(--acc);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <span class="top-pill">Shared Episode</span>
+  <div class="art-wrap"><img class="art" src="/s/{{TOKEN}}/art" alt="{{TITLE}}"></div>
+  <p class="date">{{DATE}}</p>
+  <h1>{{TITLE}}</h1>
+  <p class="show">Home Podcasts · {{PRODUCER}}</p>
+  <input id="sc" type="range" min="0" max="1000" value="0" aria-label="Seek">
+  <div class="times"><span id="cur">0:00</span><span id="rem">-0:00</span></div>
+  <div class="ctrls">
+    <button class="speed" id="sp" type="button" aria-label="Playback speed">1x</button>
+    <button class="skip" id="bk" type="button" aria-label="Back 15 seconds">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg><span>15</span>
+    </button>
+    <button class="play" id="pp" type="button" aria-label="Play">
+      <svg id="ic" width="60" height="60" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+    </button>
+    <button class="skip" id="fw" type="button" aria-label="Forward 30 seconds">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg><span>30</span>
+    </button>
+    <span style="width:52px"></span>
+  </div>
+  <div class="desc">{{SUMMARY}}</div>
+  <div class="back-home"><a href="/#podcasts">Open Home Dashboard →</a></div>
+  <audio id="a" preload="metadata" src="/s/{{TOKEN}}/audio"></audio>
+</main>
+<script>
+(function(){
+  var a=document.getElementById('a'),sc=document.getElementById('sc'),cur=document.getElementById('cur'),rem=document.getElementById('rem'),
+      ic=document.getElementById('ic'),pp=document.getElementById('pp'),sp=document.getElementById('sp'),
+      drag=false,R=[1,1.25,1.5,1.75,2,0.8],ri=0;
+  function f(s){s=Math.max(0,Math.floor(s||0));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+(m<10?'0':''):'')+m+':'+(x<10?'0':'')+x}
+  function u(){var d=a.duration||0,t=a.currentTime||0;if(!drag)sc.value=d?Math.round(t/d*1000):0;cur.textContent=f(drag&&d?sc.value/1000*d:t);rem.textContent='-'+f(d-(drag&&d?sc.value/1000*d:t))}
+  function st(){var p=a.paused;ic.innerHTML=p?'<path d="M8 5.5v13l11-6.5z"/>':'<rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/>';pp.setAttribute('aria-label',p?'Play':'Pause')}
+  pp.onclick=function(){a.paused?a.play():a.pause()};
+  document.getElementById('bk').onclick=function(){a.currentTime=Math.max(0,a.currentTime-15)};
+  document.getElementById('fw').onclick=function(){a.currentTime=Math.min(a.duration||0,a.currentTime+30)};
+  sp.onclick=function(){ri=(ri+1)%R.length;a.playbackRate=R[ri];sp.textContent=R[ri]+'x'};
+  sc.oninput=function(){drag=true;u()};
+  sc.onchange=function(){if(a.duration)a.currentTime=sc.value/1000*a.duration;drag=false;u()};
+  ['timeupdate','loadedmetadata','durationchange'].forEach(function(e){a.addEventListener(e,u)});
+  ['play','pause','ended'].forEach(function(e){a.addEventListener(e,st)});
+})();
+</script>
+</body>
+</html>

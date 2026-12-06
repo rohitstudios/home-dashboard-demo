@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Home">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Home Podcasts" href="/podcasts/feed.xml">
+<title>Home</title>
+<style>
+:root{
+  --bg-canvas:#000000;
+  --bg-surface:#1C1C1E;
+  --bg-surface-2:#2C2C2E;
+  --border-hairline:rgba(255,255,255,0.10);
+  --border-tab:rgba(255,255,255,0.12);
+  --text-primary:#F5F5F7;
+  --text-secondary:#8E8E93;
+  --text-tertiary:#636366;
+  --text-muted:#AEAEB2;
+  --accent:#0A84FF;
+  --positive:#30D158;
+  --negative:#FF453A;
+  --warning:#FFD60A;
+  --cast-bg:#1C2A3A;--cast-fg:#64D2FF;
+  --jarvis-bg:#2E2414;--jarvis-fg:#FFD60A;
+  --scout-bg:#123024;--scout-fg:#30D158;
+  --tabbar-h:49px;
+  --topbar-h:56px;
+  --mini-h:56px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{background:var(--bg-canvas);max-width:100%;overflow-x:clip;min-height:100%}
+body{margin:0;background:var(--bg-canvas);color:var(--text-primary);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",sans-serif;
+  padding:var(--topbar-offset,calc(4.85rem + var(--safe-top))) 0 calc(var(--tabbar-h) + var(--safe-bottom) + 16px);
+  -webkit-text-size-adjust:100%;max-width:100%;overflow-x:clip;min-height:100%}
+body.mini-on{padding-bottom:calc(var(--tabbar-h) + var(--safe-bottom) + var(--mini-h) + 24px)}
+@media (min-width:768px){
+  body{padding:calc(var(--topbar-h) + 8px) 0 32px}
+  body.mini-on{padding-bottom:calc(var(--mini-h) + 32px)}
+}
+button,input,select,textarea{font:inherit}
+button{color:inherit}
+.num,table,.kpi .v,.kpi .s,.prog,.el,.remain,.rsi-pill{font-variant-numeric:tabular-nums}
+
+/* top bars */
+.topbar-mobile,.topbar-desktop{
+  position:fixed;top:0;left:0;right:0;z-index:40;padding-top:var(--safe-top);
+  background:rgba(28,28,30,0.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:0.5px solid var(--border-tab);
+}
+.topbar-mobile{min-height:calc(var(--topbar-h) + var(--safe-top))}
+.topbar-desktop{height:calc(var(--topbar-h) + var(--safe-top));display:none}
+@media (min-width:768px){.topbar-mobile{display:none}.topbar-desktop{display:block}}
+.topbar-inner{display:flex;align-items:center;gap:8px;padding:0 12px;min-width:0}
+.topbar-mobile .topbar-inner{min-height:var(--topbar-h);padding:0.5rem 12px 0.65rem}
+.topbar-desktop .topbar-inner{height:var(--topbar-h);max-width:1120px;margin:0 auto;padding:0 32px}
+.title-block{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.title-row{display:flex;align-items:center;gap:8px;min-width:0}
+.view-title{font-size:1.7rem;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wordmark{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;flex:0 0 auto}
+.hdr-status{font-size:0.75rem;color:var(--text-secondary);line-height:1.35;margin-top:0.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdr-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.icon-btn{
+  width:40px;height:40px;margin:0;padding:0;border:0;background:transparent;color:var(--accent);
+  border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;
+  -webkit-tap-highlight-color:transparent
+}
+.icon-btn::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:var(--bg-surface-2);z-index:0}
+.icon-btn svg{width:17px;height:17px;display:block;position:relative;z-index:1}
+.icon-btn.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.title-btn{display:flex;align-items:center;gap:6px;min-width:0;flex:1;margin:0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.title-chevron{width:16px;height:16px;flex:0 0 auto;color:var(--text-secondary);transition:transform .18s ease}
+.title-btn[aria-expanded="true"] .title-chevron{transform:rotate(180deg)}
+.age-pill{font-size:12px;font-weight:600;color:var(--text-secondary);background:var(--bg-surface-2);border:0.5px solid var(--border-hairline);border-radius:999px;padding:3px 8px;flex:0 0 auto;white-space:nowrap;line-height:1.2}
+.age-pill[hidden]{display:none!important}
+.desk-tabs{display:flex;align-items:center;gap:2px;flex:1;min-width:0;justify-content:center}
+.desk-tab{border:0;background:transparent;color:var(--text-secondary);padding:8px 12px;border-radius:10px;font-size:15px;font-weight:500;cursor:pointer}
+.desk-tab.on{color:var(--text-primary);background:var(--bg-surface-2);font-weight:600}
+.desk-links{border:0;background:transparent;color:var(--accent);font-size:15px;font-weight:500;padding:8px 10px;cursor:pointer;border-radius:10px;white-space:nowrap}
+.desk-title-btn{flex:0 1 auto;max-width:28%;margin-right:8px}
+.desk-title-btn .desk-view-title{font-size:17px;font-weight:700;letter-spacing:-0.02em}
+
+/* bottom tab bar */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;width:100%;
+  height:calc(var(--tabbar-h) + var(--safe-bottom));padding-bottom:var(--safe-bottom);
+  background:rgba(28,28,30,0.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:0.5px solid var(--border-tab);display:flex;align-items:stretch
+}
+.tabbar button{flex:1;min-width:0;border:0;background:transparent;color:var(--text-secondary);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px 0;cursor:pointer}
+.tabbar button.on{color:var(--accent)}
+.tabbar button svg{width:21px;height:21px;display:block}
+.tabbar button span{font-size:10px;font-weight:500;line-height:1.1}
+@media (min-width:768px){.tabbar{display:none}}
+
+main{margin:0 auto;width:100%;min-width:0}
+.pane{min-width:0}
+.container-narrow{max-width:840px;margin:0 auto;padding:10px 14px 8px}
+.container-wide{max-width:1120px;margin:0 auto;padding:12px 14px 8px}
+@media (min-width:768px){.container-narrow,.container-wide{padding:22px 32px}}
+.sec-label{display:block;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);padding:14px 4px 8px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ct{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.meta{color:var(--text-secondary);font-size:13px}
+.pill{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--text-secondary);background:var(--bg-surface-2);text-transform:uppercase}
+.pill.cast{color:var(--cast-fg);background:var(--cast-bg)}
+.pill.jarvis{color:var(--jarvis-fg);background:var(--jarvis-bg)}
+.pill.scout{color:var(--scout-fg);background:var(--scout-bg)}
+.group{background:var(--bg-surface);border:0.5px solid var(--border-hairline);border-radius:16px;overflow:hidden;margin:0 0 14px}
+.empty{color:var(--text-secondary);font-size:14px;padding:16px 14px}
+.sec-btn{border:0;background:transparent;color:var(--accent);font-size:14px;font-weight:500;cursor:pointer;min-height:36px;padding:0 4px}
+iframe{width:100%;border:0;display:block;min-height:660px;background:var(--bg-canvas);border-radius:12px}
+
+/* featured podcast player card */
+.pod-player{
+  position:relative;overflow:hidden;border-radius:18px;padding:14px;margin:0 0 14px;
+  background:linear-gradient(145deg, var(--pod-glow, rgba(100,210,255,0.18)), var(--bg-surface) 58%);
+  border:0.5px solid rgba(255,255,255,0.14);
+}
+.pod-p-top{display:flex;gap:12px;align-items:center}
+.pod-p-art{width:68px;height:68px;border-radius:12px;object-fit:cover;flex:0 0 68px;background:var(--bg-surface-2);box-shadow:0 8px 22px rgba(0,0,0,0.45)}
+.pod-p-meta{flex:1;min-width:0}
+.pod-p-kicker{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:11.5px;color:var(--text-secondary)}
+.pod-p-title{font-size:17px;font-weight:700;letter-spacing:-0.01em;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-p-topic{font-size:12.5px;color:var(--text-muted);margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-p-scrub{margin:12px 0 4px}
+.pod-p-scrub input[type=range]{width:100%;accent-color:var(--pod-accent, var(--accent));margin:0;height:18px;cursor:pointer}
+.pod-p-times{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.pod-p-ctrls{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
+.pod-c-btn{appearance:none;border:0;background:transparent;color:var(--text-primary);min-width:42px;height:42px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;font-weight:700;padding:0}
+.pod-c-btn:active{background:rgba(255,255,255,0.08)}
+.pod-c-play{width:46px;height:46px;background:var(--pod-accent, var(--accent));color:#000}
+.pod-c-play svg{width:20px;height:20px}
+.pod-upnext{
+  margin-top:10px;padding-top:10px;border-top:0.5px solid rgba(255,255,255,0.12);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--text-secondary)
+}
+.pod-upnext-btn{border:0;background:transparent;padding:0;color:var(--text-primary);font:inherit;cursor:pointer;
+  display:flex;align-items:center;gap:6px;min-width:0;flex:1;text-align:left}
+.pod-upnext-lbl{color:var(--text-secondary);font-weight:600;flex:0 0 auto}
+.pod-upnext-title{color:var(--text-primary);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-upnext-auto{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--bg-surface-2);color:var(--text-secondary);flex:0 0 auto}
+.pod-upnext-auto.on{color:var(--positive);background:rgba(48,209,88,0.14)}
+
+/* podcast rows */
+.ep-row{display:flex;align-items:center;gap:12px;min-height:82px;padding:10px 12px;border-bottom:0.5px solid var(--border-hairline);cursor:pointer}
+.ep-row:last-child{border-bottom:0}
+.ep-row.on{background:rgba(10,132,255,0.08)}
+.ep-art{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:0 0 46px;background:var(--bg-surface-2)}
+.ep-body{flex:1;min-width:0}
+.et{font-size:15.5px;font-weight:600;line-height:1.25;margin:0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el{color:var(--text-secondary);font-size:12.5px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.esum{color:var(--text-muted);font-size:12.5px;margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbar{height:2px;background:var(--bg-surface-2);border-radius:2px;margin-top:6px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--warning)}
+.prog.done{color:var(--positive)}.prog.part{color:var(--warning)}
+.row-actions{display:flex;align-items:center;gap:0;flex:0 0 auto}
+.play-fab{width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.play-fab i{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center}
+.play-fab svg{width:15px;height:15px;display:block}
+.more-btn{width:38px;height:42px;border:0;background:transparent;color:var(--text-secondary);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.more-btn svg{width:18px;height:18px}
+
+/* mini player + Now Playing */
+#mini{display:none;position:fixed;left:12px;right:12px;bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 8px);
+  z-index:35;height:var(--mini-h);background:var(--bg-surface);border:0.5px solid var(--border-tab);border-radius:14px;padding:0 8px 0 12px;align-items:center;gap:8px;cursor:pointer}
+body.mini-on #mini{display:flex}
+@media (min-width:768px){#mini{left:50%;right:auto;width:min(816px,calc(100% - 64px));transform:translateX(-50%);bottom:16px}}
+.mini-text{flex:1;min-width:0}
+.mini-title{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.remain{font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.mini-actions{display:flex;align-items:center;flex:0 0 auto}
+.mini-actions .icon-btn::after{display:none}
+.mini-actions .icon-btn.play{color:#fff}
+.mini-actions .icon-btn.play i{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center}
+
+#now-playing{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column;padding:calc(8px + var(--safe-top)) 20px calc(16px + var(--safe-bottom));overflow:auto}
+#now-playing[hidden]{display:none!important}
+.np-sheet{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;flex:1}
+.np-grabber{border:0;background:transparent;width:100%;min-height:28px;padding:8px 0 12px;cursor:pointer;display:flex;justify-content:center}
+.np-grabber i{display:block;width:36px;height:5px;border-radius:3px;background:#636366}
+.np-art-wrap{display:flex;justify-content:center;margin:4px 0 20px}
+.np-art{width:min(100%,300px);aspect-ratio:1;border-radius:14px;object-fit:cover;background:var(--bg-surface-2);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.np-title{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 2px}
+.np-show{font-size:15px;color:var(--text-secondary);margin:0 0 16px}
+.np-scrub input[type=range]{width:100%;accent-color:#fff;margin:0}
+.np-times{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums;margin:6px 0 16px}
+.np-ctrls{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px}
+.np-btn{border:0;background:transparent;color:var(--text-primary);cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.np-play{width:68px;height:68px}
+.np-desc{background:var(--bg-surface);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.45;color:var(--text-muted)}
+
+/* tray + modals */
+#tab-tray{position:fixed;left:0;right:0;bottom:0;z-index:39;background:transparent;pointer-events:none}
+#tab-tray[hidden]{display:none}
+#tab-tray .tab-tray-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.58);pointer-events:auto}
+#tab-tray .tab-tray-card{
+  position:absolute;left:0;right:0;top:0;background:var(--bg-surface);border-radius:0 0 16px 16px;
+  padding:10px 16px calc(16px + var(--safe-bottom));max-height:min(70vh,540px);overflow:auto;
+  color:var(--text-primary);pointer-events:auto;box-shadow:0 14px 36px rgba(0,0,0,.45);border-bottom:0.5px solid var(--border-hairline)
+}
+.share-sec{margin:0 0 16px;padding:0}
+.share-sec:last-child{margin-bottom:0}
+.share-sec h3{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--text-secondary);letter-spacing:.05em;text-transform:uppercase}
+.share-empty{margin:0;padding:6px 0;font-size:14px;color:var(--text-secondary)}
+.share-acts{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.share-act{box-sizing:border-box;margin:0;padding:0 14px;min-height:40px;height:40px;border:0;border-radius:10px;
+  background:var(--bg-surface-2);color:var(--accent);font:500 14px inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.share-act.danger{color:var(--negative)}
+
+#settings-sheet,#share-sheet{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.58);display:flex;align-items:flex-end;justify-content:center}
+#settings-sheet[hidden],#share-sheet[hidden]{display:none}
+.share-sheet-card{background:var(--bg-surface);border-radius:16px 16px 0 0;padding:12px 16px calc(18px + var(--safe-bottom));width:100%;max-width:520px;max-height:min(85vh,720px);overflow:auto;color:var(--text-primary)}
+@media (min-width:768px){#settings-sheet,#share-sheet{align-items:center}.share-sheet-card{border-radius:16px}}
+.share-sheet-head{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 8px}
+.share-sheet-head h2{flex:1;margin:0;font-size:18px;font-weight:700}
+.push-note{margin:0 0 12px;font-size:13.5px;line-height:1.4;color:var(--text-secondary);background:var(--bg-surface-2);padding:10px 12px;border-radius:10px}
+.push-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:0.5px solid var(--border-hairline)}
+.push-row:first-child{border-top:0;padding-top:4px}
+.push-master{border-bottom:1px solid rgba(255,255,255,0.14);padding-bottom:12px;margin-bottom:4px}
+.push-row.push-off{opacity:.52}
+.push-copy{flex:1;min-width:0}
+.push-label{font-size:15px;font-weight:600;color:var(--text-primary)}
+.push-desc{font-size:13px;color:var(--text-secondary);margin-top:2px;line-height:1.35}
+.push-tog{flex:0 0 auto;min-width:54px;height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--bg-surface-2);color:var(--text-secondary);font:600 14px inherit;cursor:pointer}
+.push-tog[aria-checked="true"]{background:var(--accent);color:#fff}
+
+.pub-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:0.5px solid var(--border-hairline)}
+.pub-row .pub-t{flex:1;min-width:0}
+#pub-modal{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.58);display:flex;align-items:flex-end;justify-content:center}
+#pub-modal[hidden]{display:none}
+#pub-modal .pub-card{background:var(--bg-surface);border-radius:16px 16px 0 0;padding:18px 16px calc(18px + var(--safe-bottom));width:100%;max-width:520px}
+#pub-modal h3{margin:0 0 6px;font-size:17px}
+#pub-modal p{margin:0 0 12px;font-size:13.5px;color:var(--text-muted)}
+#pub-modal select,#pub-modal input{width:100%;min-height:44px;border-radius:10px;border:0.5px solid var(--border-hairline);background:var(--bg-surface-2);color:var(--text-primary);padding:0 10px;margin-bottom:10px}
+#pub-modal .pub-actions{display:flex;gap:8px}
+#pub-modal .pub-actions button{flex:1;min-height:44px;border-radius:10px;border:0;font:600 15px inherit;background:var(--bg-surface-2);color:var(--text-primary);cursor:pointer}
+#pub-modal .pub-actions button.go{background:var(--accent);color:#fff}
+
+#overlay{position:fixed;inset:0;z-index:55}
+#overlay.hidden{display:none!important}
+.modal-bg{background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:768px){.modal-bg{align-items:center}}
+.sheet{background:var(--bg-surface);width:100%;max-width:440px;border-radius:16px 16px 0 0;padding:10px 0 calc(14px + var(--safe-bottom));max-height:80vh;overflow:auto}
+@media (min-width:768px){.sheet{border-radius:16px}}
+.sheet-handle{width:36px;height:5px;border-radius:3px;background:var(--bg-surface-2);margin:4px auto 8px}
+.sheet-sec{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);padding:12px 20px 4px}
+.sheet-item{display:flex;align-items:center;gap:12px;padding:12px 20px;min-height:46px;text-decoration:none;color:var(--text-primary);border:0;background:transparent;width:100%;text-align:left;cursor:pointer;font-size:16px}
+.sheet-cancel{margin:8px 16px 0;height:44px;border-radius:12px;background:var(--bg-surface-2);border:0;color:var(--text-primary);font-size:16px;font-weight:600;width:calc(100% - 32px);cursor:pointer}
+.menu{position:absolute;z-index:60;background:var(--bg-surface);border:0.5px solid var(--border-hairline);border-radius:12px;min-width:190px;box-shadow:0 8px 28px rgba(0,0,0,.5);overflow:hidden}
+.menu button{display:block;width:100%;text-align:left;padding:12px 16px;min-height:44px;border:0;background:transparent;color:var(--text-primary);font-size:15px;cursor:pointer}
+.menu button.danger{color:var(--negative)}
+.popover{position:absolute;z-index:60;background:var(--bg-surface);border:0.5px solid var(--border-hairline);border-radius:14px;padding:14px 16px;width:min(320px,calc(100vw - 24px));box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:14px;color:var(--text-muted);line-height:1.45}
+</style>
+</head>
+<body>
+<header class="topbar-mobile" id="topbar-mobile">
+  <div class="topbar-inner">
+    <div class="title-block">
+      <div class="title-row">
+        <button type="button" class="title-btn" id="title-btn" aria-expanded="false" aria-haspopup="dialog" aria-controls="tab-tray">
+          <h1 class="view-title" id="view-title">Baby</h1>
+          <span class="age-pill" id="age-pill" hidden></span>
+          <svg class="title-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="hdr-actions">
+          <button class="icon-btn" id="info-btn" type="button" aria-label="About this view">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="icon-btn" id="settings-btn" type="button" aria-label="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/></svg>
+          </button>
+          <button class="icon-btn" id="links-btn" type="button" aria-label="Open links hub">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v10"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+          </button>
+          <button class="icon-btn" id="refresh" type="button" aria-label="Refresh dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="hdr-status" id="status-line">Updated just now · Demo sample data</div>
+    </div>
+  </div>
+</header>
+
+<header class="topbar-desktop" id="topbar-desktop">
+  <div class="topbar-inner">
+    <div class="wordmark">Home</div>
+    <button type="button" class="title-btn desk-title-btn" id="title-btn-desk" aria-expanded="false" aria-haspopup="dialog" aria-controls="tab-tray">
+      <span class="desk-view-title" id="view-title-desk">Baby</span>
+      <span class="age-pill" id="age-pill-desk" hidden></span>
+      <svg class="title-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <nav class="desk-tabs" id="desk-tabs" aria-label="Sections"></nav>
+    <button class="desk-links" id="desk-links" type="button">Links ↗</button>
+    <button class="icon-btn" id="info-btn-desk" type="button" aria-label="About this view">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="icon-btn" id="settings-btn-desk" type="button" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/></svg>
+    </button>
+    <button class="icon-btn" id="refresh-desk" type="button" aria-label="Refresh dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section id="tab-baby" class="pane" hidden>
+    <div class="container-narrow">
+      <iframe id="baby-frame" title="Luna Baby Dashboard" loading="eager"></iframe>
+    </div>
+  </section>
+  <section id="tab-podcasts" class="pane" hidden>
+    <div class="container-narrow">
+      <div id="pod-player-card"></div>
+      <div class="ch">
+        <span class="ct">Episodes</span>
+        <button class="sec-btn" id="pod-share-open" type="button">Shared links</button>
+      </div>
+      <div id="pod-list" class="group"><div class="empty">Loading…</div></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="Primary"></nav>
+
+<div id="mini" hidden>
+  <button class="icon-btn" id="mini-close" type="button" aria-label="Close player">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>
+  </button>
+  <div class="mini-text" id="mini-open">
+    <div class="mini-title" id="mini-title">—</div>
+    <div class="remain" id="mini-remain"></div>
+  </div>
+  <div class="mini-actions">
+    <button class="icon-btn play" id="mini-play" type="button" aria-label="Play"><i id="mini-play-icon"></i></button>
+  </div>
+</div>
+
+<div id="now-playing" hidden role="dialog" aria-modal="true" aria-label="Now Playing">
+  <div class="np-sheet">
+    <button type="button" class="np-grabber" id="np-grabber" aria-label="Close Now Playing"><i></i></button>
+    <div class="np-art-wrap"><img id="np-art" class="np-art" alt=""></div>
+    <div class="np-title" id="np-title"></div>
+    <div class="np-show" id="np-show">Home Podcasts</div>
+    <div class="np-scrub">
+      <input id="np-range" type="range" min="0" max="0" step="0.1" value="0" aria-label="Playback position">
+      <div class="np-times"><span id="np-cur">0:00</span><span id="np-rem">−0:00</span></div>
+    </div>
+    <div class="np-ctrls">
+      <button type="button" class="np-btn" id="np-speed" style="font-size:15px;font-weight:700">1x</button>
+      <button type="button" class="np-btn" id="np-back" aria-label="Back 15 seconds">−15</button>
+      <button type="button" class="np-btn np-play" id="np-play" aria-label="Play"></button>
+      <button type="button" class="np-btn" id="np-fwd" aria-label="Forward 30 seconds">+30</button>
+      <button type="button" class="np-btn" id="np-share-cur" aria-label="Share episode">↗</button>
+    </div>
+    <div class="np-desc" id="np-desc"></div>
+  </div>
+</div>
+
+<div id="overlay" class="hidden"></div>
+<div id="pub-modal" hidden></div>
+
+<div id="share-sheet" hidden role="dialog" aria-modal="true" aria-label="Sharing">
+  <div class="share-sheet-card">
+    <div class="share-sheet-head">
+      <h2>Shared Episode Links</h2>
+      <button class="icon-btn" id="share-sheet-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <section class="share-sec">
+      <h3>Active one-episode links</h3>
+      <div id="pub-list"><p class="share-empty">No shared links yet. Create one from an episode's More menu.</p></div>
+    </section>
+  </div>
+</div>
+
+<div id="settings-sheet" hidden role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="share-sheet-card">
+    <div class="share-sheet-head">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="settings-sheet-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <section class="share-sec" aria-labelledby="push-h">
+      <h3 id="push-h">Notifications</h3>
+      <p class="push-note" id="push-note"></p>
+      <div class="share-acts" style="margin-bottom:12px">
+        <button class="share-act" id="push-enable" type="button">Enable Web Push</button>
+        <button class="share-act" id="push-test" type="button">Send test</button>
+      </div>
+      <div id="push-types"></div>
+    </section>
+  </div>
+</div>
+
+<div id="tab-tray" hidden>
+  <div class="tab-tray-backdrop" id="tab-tray-backdrop"></div>
+  <div class="tab-tray-card" id="tab-tray-card" role="dialog" aria-label="Tab options"></div>
+</div>
+
+<audio id="player" preload="metadata" playsinline></audio>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PLAY_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg>';
+const PAUSE_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>';
+const MORE_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>';
+
+const TAB_REGISTRY=[
+  {id:"baby",title:"Luna",bar:"Baby"},
+  {id:"podcasts",title:"Podcasts",bar:"Podcasts"}
+];
+const TITLES=Object.fromEntries(TAB_REGISTRY.map(t=>[t.id,t.title]));
+const ICO={
+  baby:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.6-7 10-7 10z"/></svg>',
+  podcasts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>'
+};
+const INFO={
+  baby:"Generated sample feeding, sleep, diaper, and wake-window sweet-spot data for Luna.",
+  podcasts:"Generated demo audio briefs with artwork player, Up next queue, tray Autoplay toggle, and one-episode share links."
+};
+
+let EPS=[], cur=0, PROG={}, PUBS=[], LINKS=[];
+try{PROG=JSON.parse(localStorage.getItem("home.podProgress.v1")||"{}")||{}}catch(e){}
+let AUTOPLAY=localStorage.getItem("home.podAutoplay.v1")!=="false";
+let SPEED=parseFloat(localStorage.getItem("home.podSpeed.v1")||"1")||1;
+let babyState={age:"7w 3d",synced:"",theme:"auto",night:false,sweetSpotAlert:true};
+let babyLoaded=false;
+const player=$("player");
+
+function currentTab(){return document.body.dataset.tab||"baby"}
+function tabFromHash(){
+  const h=(location.hash||"").replace("#","");
+  return TITLES[h]?h:"baby";
+}
+function syncTopbarOffset(){
+  const mobile=window.matchMedia("(max-width:767px)").matches;
+  const el=mobile?$("topbar-mobile"):$("topbar-desktop");
+  if(!el)return;
+  const h=Math.ceil(el.getBoundingClientRect().height);
+  document.documentElement.style.setProperty("--topbar-offset",h+"px");
+  if(mobile)document.body.style.paddingTop=h+"px";
+  else document.body.style.paddingTop="";
+}
+function paintViewTitle(id){
+  const t=TITLES[id]||"Home";
+  if($("view-title"))$("view-title").textContent=t;
+  if($("view-title-desk"))$("view-title-desk").textContent=t;
+  const showAge=id==="baby"&&babyState.age;
+  [$("age-pill"),$("age-pill-desk")].forEach(p=>{
+    if(!p)return;
+    p.hidden=!showAge;
+    p.textContent=showAge?babyState.age:"";
+  });
+}
+function showTab(id){
+  if(!TITLES[id])id="baby";
+  const prev=document.body.dataset.tab;
+  document.body.dataset.tab=id;
+  paintViewTitle(id);
+  $("tabbar").innerHTML=TAB_REGISTRY.map(t=>
+    `<button type="button" class="${t.id===id?"on":""}" data-tab="${t.id}" aria-current="${t.id===id?"page":"false"}">${ICO[t.id]}<span>${esc(t.bar)}</span></button>`
+  ).join("")+`<button type="button" data-tab="more">${ICO.more}<span>More</span></button>`;
+  $("desk-tabs").innerHTML=TAB_REGISTRY.map(t=>
+    `<button type="button" class="desk-tab${t.id===id?" on":""}" data-tab="${t.id}">${esc(t.title)}</button>`
+  ).join("");
+  TAB_REGISTRY.forEach(t=>{const p=$("tab-"+t.id);if(p)p.hidden=t.id!==id});
+  if(prev&&prev!==id)closeTabTray();
+  if(id==="baby"&&!babyLoaded){
+    babyLoaded=true;
+    $("baby-frame").src="/baby?embed=1";
+  }
+  updateMini();
+  syncTopbarOffset();
+}
+function onTabClick(e){
+  const b=e.target.closest("[data-tab]");if(!b)return;
+  if(b.dataset.tab==="more"){openMoreSheet();return}
+  history.replaceState(null,"","#"+b.dataset.tab);
+  showTab(b.dataset.tab);
+}
+$("tabbar").addEventListener("click",onTabClick);
+$("desk-tabs").addEventListener("click",onTabClick);
+window.addEventListener("hashchange",()=>showTab(tabFromHash()));
+
+/* Baby iframe sizing & postMessage sync */
+const babyFrame=$("baby-frame");
+function fitBaby(){
+  try{
+    const d=babyFrame.contentDocument;
+    if(d&&d.documentElement)babyFrame.style.height=Math.max(660,d.documentElement.scrollHeight)+"px";
+  }catch(e){}
+}
+babyFrame.addEventListener("load",()=>{
+  fitBaby();
+  try{
+    const d=babyFrame.contentDocument;
+    if(window.ResizeObserver&&d&&d.body)new ResizeObserver(fitBaby).observe(d.body);
+  }catch(e){}
+  try{babyFrame.contentWindow.postMessage({t:"baby-state-please"},location.origin)}catch(e){}
+});
+window.addEventListener("message",e=>{
+  if(e.origin!==location.origin||!e.data)return;
+  if(e.data.t==="baby-state"){
+    babyState=Object.assign(babyState,e.data);
+    paintViewTitle(currentTab());
+    if(isTrayOpen()&&currentTab()==="baby")renderTabTray();
+  }else if(e.data.t==="baby-sweet-spot-alert"){
+    setPushPref("baby_nap_window",!!e.data.enabled);
+  }
+});
+function postToBaby(msg){
+  try{if(babyFrame&&babyFrame.contentWindow)babyFrame.contentWindow.postMessage(msg,location.origin)}catch(e){}
+}
+
+/* Podcasts player + Up next + Share */
+function fmtT(s){
+  s=Math.max(0,Math.floor(s||0));
+  const m=Math.floor(s/60),x=String(s%60).padStart(2,"0");
+  return m+":"+x;
+}
+function isPlaying(){return cur>=0&&cur<EPS.length&&!player.paused&&!player.ended}
+function progState(e){const p=PROG[e.slug];if(!p)return "unplayed";if(p.done)return "done";return p.pos>=2?"partial":"unplayed"}
+function progLabel(e){
+  const st=progState(e), p=PROG[e.slug];
+  if(st==="done")return '<span class="prog done">Completed</span>';
+  if(st==="partial")return `<span class="prog part">${fmtT(p.pos)} of ${fmtT(e.duration_sec||0)}</span>`;
+  return '<span class="prog">Unplayed</span>';
+}
+function badgeClass(p){const s=(p||"").toLowerCase();return s==="cast"?"cast":s==="jarvis"?"jarvis":s==="scout"?"scout":"other"}
+function epArt(e){return e&&e.artwork?("/podcasts/"+e.artwork):"/podcasts/art/home-podcasts-512.png"}
+function shortDate(e){return (e.date_et||"").replace(/, \d{4},/,",")}
+
+function nextEpisodeIndex(){
+  if(!EPS.length)return -1;
+  return (cur+1)<EPS.length?(cur+1):-1;
+}
+
+function hexToRgba(hex,alpha){
+  const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");
+  if(!m)return `rgba(10,132,255,${alpha})`;
+  const n=parseInt(m[1],16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${alpha})`;
+}
+
+function renderPodcastPlayerCard(){
+  const host=$("pod-player-card");if(!host)return;
+  if(!EPS.length){host.innerHTML="";return}
+  if(cur<0||cur>=EPS.length)cur=0;
+  const e=EPS[cur];
+  const accent=e.accent||"#0A84FF";
+  const glow=hexToRgba(accent,0.22);
+  const d=isFinite(player.duration)&&player.duration>0?player.duration:(e.duration_sec||12);
+  const t=player.src&&player.src.endsWith(e.audio)?(player.currentTime||0):((PROG[e.slug]&&PROG[e.slug].pos)||0);
+  const rem=Math.max(0,d-t);
+  const nxtIdx=nextEpisodeIndex();
+  const nxt=nxtIdx>=0?EPS[nxtIdx]:null;
+  const on=isPlaying();
+  host.innerHTML=`<div class="pod-player" style="--pod-accent:${esc(accent)};--pod-glow:${esc(glow)}">
+    <div class="pod-p-top">
+      <img class="pod-p-art" src="${esc(epArt(e))}" alt="${esc(e.title)}">
+      <div class="pod-p-meta">
+        <div class="pod-p-kicker"><span class="pill ${badgeClass(e.producer)}">${esc(e.producer||"Home")}</span><span>${on?"Playing":"Ready"} · ${esc(e.duration||"")}</span></div>
+        <div class="pod-p-title">${esc(e.title)}</div>
+        <div class="pod-p-topic">${esc(e.topic||"")}</div>
+      </div>
+    </div>
+    <div class="pod-p-scrub">
+      <input id="pod-range" type="range" min="0" max="${d}" step="0.1" value="${Math.min(d,t)}" aria-label="Playback position">
+      <div class="pod-p-times"><span id="pod-cur">${fmtT(t)}</span><span id="pod-rem">−${fmtT(rem)}</span></div>
+    </div>
+    <div class="pod-p-ctrls">
+      <button type="button" class="pod-c-btn" id="pod-speed">${SPEED}x</button>
+      <button type="button" class="pod-c-btn" id="pod-back" aria-label="Back 15s">−15s</button>
+      <button type="button" class="pod-c-btn pod-c-play" id="pod-play" aria-label="${on?"Pause":"Play"}">${on?PAUSE_SVG:PLAY_SVG}</button>
+      <button type="button" class="pod-c-btn" id="pod-fwd" aria-label="Forward 30s">+30s</button>
+      <button type="button" class="pod-c-btn" id="pod-share-cur" aria-label="Share episode link" title="Share episode">↗</button>
+    </div>
+    <div class="pod-upnext">
+      <button type="button" class="pod-upnext-btn" id="pod-upnext-btn" ${nxt?"":"disabled"}>
+        <span class="pod-upnext-lbl">Up next:</span>
+        <span class="pod-upnext-title">${nxt?esc(nxt.title):"End of queue"}</span>
+      </button>
+      <span class="pod-upnext-auto${AUTOPLAY?" on":""}">${AUTOPLAY?"Autoplay On":"Autoplay Off"}</span>
+    </div>
+  </div>`;
+
+  const rng=$("pod-range");
+  if(rng)rng.addEventListener("input",()=>{
+    if(!player.src||!player.src.endsWith(e.audio))loadEpisode(cur,false);
+    player.currentTime=+rng.value;
+    updatePlayerTimes();
+  });
+  $("pod-play").onclick=()=>togglePlay(cur);
+  $("pod-back").onclick=()=>seekBy(-15);
+  $("pod-fwd").onclick=()=>seekBy(30);
+  $("pod-speed").onclick=cycleSpeed;
+  $("pod-share-cur").onclick=()=>openPubModal(cur);
+  if(nxt)$("pod-upnext-btn").onclick=()=>loadEpisode(nxtIdx,true);
+}
+
+function updatePlayerTimes(){
+  const e=EPS[cur];if(!e)return;
+  const d=isFinite(player.duration)&&player.duration>0?player.duration:(e.duration_sec||12);
+  const t=player.currentTime||0;
+  const rem=Math.max(0,d-t);
+  const rng=$("pod-range");if(rng&&!rng.matches(":active")){rng.max=d;rng.value=Math.min(d,t)}
+  if($("pod-cur"))$("pod-cur").textContent=fmtT(t);
+  if($("pod-rem"))$("pod-rem").textContent="−"+fmtT(rem);
+  if($("np-range")&&!$("np-range").matches(":active")){$("np-range").max=d;$("np-range").value=Math.min(d,t)}
+  if($("np-cur"))$("np-cur").textContent=fmtT(t);
+  if($("np-rem"))$("np-rem").textContent="−"+fmtT(rem);
+  if($("mini-remain"))$("mini-remain").textContent="−"+fmtT(rem);
+}
+
+function renderPods(){
+  renderPodcastPlayerCard();
+  const box=$("pod-list");
+  if(!EPS.length){box.innerHTML='<div class="empty">No episodes yet.</div>';return}
+  box.innerHTML=EPS.map((e,i)=>{
+    const playing=i===cur&&isPlaying();
+    const p=PROG[e.slug], pct=p&&e.duration_sec?Math.min(100,(p.pos/e.duration_sec)*100):0;
+    return `<div class="ep-row${i===cur?" on":""}" data-i="${i}">
+      <img class="ep-art" src="${esc(epArt(e))}" alt="">
+      <div class="ep-body">
+        <div class="et">${esc(e.title)}</div>
+        <div class="el">${esc(e.producer||"Home")} · ${esc(e.duration||"")} · ${progLabel(e)}</div>
+        ${e.topic?`<div class="esum">${esc(e.topic)}</div>`:""}
+        ${progState(e)==="partial"?`<div class="pbar"><i style="width:${pct.toFixed(1)}%"></i></div>`:""}
+      </div>
+      <div class="row-actions">
+        <button class="play-fab" data-play="${i}" type="button" aria-label="${playing?"Pause":"Play"} ${esc(e.title)}"><i>${playing?PAUSE_SVG:PLAY_SVG}</i></button>
+        <button class="more-btn" data-more="${i}" type="button" aria-label="More options for ${esc(e.title)}">${MORE_SVG}</button>
+      </div>
+    </div>`;
+  }).join("");
+  updateMini();
+}
+
+function loadEpisode(i,autoplay){
+  if(i<0||i>=EPS.length)return;
+  const same=i===cur&&player.src.endsWith(EPS[i].audio);
+  cur=i;
+  if(!same){
+    try{player.pause()}catch(e){}
+    player.src=new URL(EPS[i].audio,location.origin).href;
+    player.load();
+    player.playbackRate=SPEED;
+  }
+  renderPods();
+  if(autoplay){
+    const p=player.play();if(p&&p.catch)p.catch(()=>{});
+  }
+}
+function togglePlay(i){
+  if(i!==cur||!player.src||!player.src.endsWith(EPS[i].audio)){loadEpisode(i,true);return}
+  if(player.paused){const p=player.play();if(p&&p.catch)p.catch(()=>{})}
+  else player.pause();
+}
+function seekBy(sec){
+  if(!player.src&&EPS[cur])loadEpisode(cur,false);
+  const d=isFinite(player.duration)?player.duration:(EPS[cur]?EPS[cur].duration_sec:0);
+  player.currentTime=Math.max(0,Math.min(d,player.currentTime+sec));
+  updatePlayerTimes();
+}
+const SPEEDS=[0.8,1,1.2,1.5,2];
+function cycleSpeed(){
+  const idx=(SPEEDS.indexOf(SPEED)+1)%SPEEDS.length;
+  SPEED=SPEEDS[idx];
+  try{localStorage.setItem("home.podSpeed.v1",String(SPEED))}catch(e){}
+  player.playbackRate=SPEED;
+  renderPodcastPlayerCard();
+  if(!$("now-playing").hidden)$("np-speed").textContent=SPEED+"x";
+}
+
+player.addEventListener("play",()=>{renderPods();updateNowPlaying()});
+player.addEventListener("pause",()=>{renderPods();updateNowPlaying()});
+player.addEventListener("timeupdate",()=>{
+  const e=EPS[cur];
+  if(e&&player.currentTime>=1){
+    PROG[e.slug]={pos:Math.round(player.currentTime*10)/10,dur:e.duration_sec||12,done:false,at:Date.now()};
+    try{localStorage.setItem("home.podProgress.v1",JSON.stringify(PROG))}catch(err){}
+  }
+  updatePlayerTimes();
+});
+player.addEventListener("ended",()=>{
+  const e=EPS[cur];
+  if(e){
+    PROG[e.slug]={pos:0,dur:e.duration_sec||12,done:true,at:Date.now()};
+    try{localStorage.setItem("home.podProgress.v1",JSON.stringify(PROG))}catch(err){}
+    fetch("/api/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({slug:e.slug},PROG[e.slug]))}).catch(()=>{});
+  }
+  const nxt=nextEpisodeIndex();
+  if(AUTOPLAY&&nxt>=0)loadEpisode(nxt,true);
+  else renderPods();
+});
+
+function updateMini(){
+  const e=EPS[cur];
+  const show=currentTab()!=="podcasts"&&e&&(isPlaying()||(player.currentTime||0)>=1);
+  document.body.classList.toggle("mini-on",!!show);
+  $("mini").hidden=!show;
+  if(show){
+    $("mini-title").textContent=e.title;
+    $("mini-play-icon").innerHTML=isPlaying()?PAUSE_SVG:PLAY_SVG;
+    updatePlayerTimes();
+  }
+}
+function openNowPlaying(){
+  if(!EPS[cur])return;
+  $("now-playing").hidden=false;
+  updateNowPlaying();
+}
+function closeNowPlaying(){$("now-playing").hidden=true}
+function updateNowPlaying(){
+  if($("now-playing").hidden||!EPS[cur])return;
+  const e=EPS[cur];
+  $("np-art").src=epArt(e);
+  $("np-title").textContent=e.title;
+  $("np-show").textContent="Home Podcasts · "+(e.producer||"Home");
+  $("np-desc").textContent=e.summary||e.topic||"";
+  $("np-play").innerHTML=isPlaying()?PAUSE_SVG:PLAY_SVG;
+  $("np-speed").textContent=SPEED+"x";
+  updatePlayerTimes();
+}
+$("mini-open").onclick=openNowPlaying;
+$("mini-play").onclick=ev=>{ev.stopPropagation();togglePlay(cur)};
+$("mini-close").onclick=ev=>{ev.stopPropagation();try{player.pause()}catch(e){};player.currentTime=0;updateMini()};
+$("np-grabber").onclick=closeNowPlaying;
+$("np-play").onclick=()=>togglePlay(cur);
+$("np-back").onclick=()=>seekBy(-15);
+$("np-fwd").onclick=()=>seekBy(30);
+$("np-speed").onclick=cycleSpeed;
+$("np-share-cur").onclick=()=>{closeNowPlaying();openPubModal(cur)};
+$("np-range").addEventListener("input",()=>{player.currentTime=+$("np-range").value;updatePlayerTimes()});
+
+$("pod-list").addEventListener("click",e=>{
+  const m=e.target.closest("[data-more]");
+  if(m){e.stopPropagation();openEpisodeMore(+m.dataset.more,m);return}
+  const p=e.target.closest("[data-play]");
+  if(p){e.stopPropagation();togglePlay(+p.dataset.play);return}
+  const row=e.target.closest(".ep-row[data-i]");
+  if(row){loadEpisode(+row.dataset.i,true)}
+});
+
+function openEpisodeMore(i,anchor){
+  const e=EPS[i];if(!e)return;
+  const r=anchor.getBoundingClientRect();
+  const top=Math.min(window.innerHeight-110,r.bottom+4);
+  const left=Math.max(8,r.right-190);
+  const ov=$("overlay");
+  ov.className="";
+  ov.innerHTML=`<div class="menu" role="menu" style="top:${top}px;left:${left}px">
+    <button type="button" data-pub="${i}">Share episode link…</button>
+    <button type="button" class="danger" data-del="${i}">Delete</button>
+  </div>`;
+  ov.onclick=ev=>{
+    const pb=ev.target.closest("[data-pub]");
+    if(pb){closeOverlay();openPubModal(+pb.dataset.pub);return}
+    const dl=ev.target.closest("[data-del]");
+    if(dl){closeOverlay();deleteEpisode(+dl.dataset.del);return}
+    if(!ev.target.closest(".menu"))closeOverlay();
+  };
+}
+async function deleteEpisode(i){
+  const e=EPS[i];if(!e)return;
+  await fetch("/api/podcasts/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug:e.slug})});
+  EPS.splice(i,1);
+  if(cur>=EPS.length)cur=Math.max(0,EPS.length-1);
+  renderPods();
+}
+
+/* Sharing modal & sheet */
+function closePubModal(){const m=$("pub-modal");m.hidden=true;m.innerHTML=""}
+function openPubModal(i){
+  const e=EPS[i];if(!e)return;
+  const m=$("pub-modal");
+  m.innerHTML=`<div class="pub-card" role="dialog" aria-label="Share episode link">
+    <h3>One-episode share link</h3>
+    <p>${esc(e.title)}<br>Anyone with this link can play only this episode on a dedicated standalone player page.</p>
+    <select id="pub-days"><option value="1">Expires in 1 day</option><option value="7" selected>Expires in 7 days</option><option value="30">Expires in 30 days</option></select>
+    <div class="pub-actions"><button type="button" id="pub-cancel">Cancel</button><button type="button" class="go" id="pub-go">Create link</button></div>
+  </div>`;
+  m.hidden=false;
+  m.onclick=ev=>{if(ev.target===m||ev.target.closest("#pub-cancel"))closePubModal()};
+  $("pub-go").onclick=async()=>{
+    const days=+$("pub-days").value;
+    const r=await fetch("/api/shares",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug:e.slug,days})});
+    const d=await r.json();
+    if(!r.ok||!d.ok)return;
+    const url=d.share.url;
+    m.querySelector(".pub-card").innerHTML=`<h3>Link ready</h3><p>Shareable one-episode page created:</p>
+      <input id="pub-url" readonly value="${esc(url)}">
+      <div class="pub-actions"><a class="share-act" style="flex:1" href="${esc(url)}" target="_blank" rel="noopener">Open page ↗</a><button type="button" class="go" id="pub-done">Done</button></div>`;
+    $("pub-done").onclick=closePubModal;
+    loadPubs();
+  };
+}
+async function loadPubs(){
+  try{
+    const r=await fetch("/api/shares",{cache:"no-store"});
+    const d=await r.json();
+    if(d&&d.ok){PUBS=d.shares||[];renderPubs()}
+  }catch(e){}
+}
+function renderPubs(){
+  const l=$("pub-list");if(!l)return;
+  if(!PUBS.length){l.innerHTML='<p class="share-empty">No active shared links. Use an episode\'s ⋯ menu to create one.</p>';return}
+  l.innerHTML=PUBS.map((p,i)=>`<div class="pub-row">
+    <div class="pub-t"><div class="et">${esc(p.title)}</div><div class="el"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a></div></div>
+    <button class="share-act danger" type="button" data-pub-revoke="${i}">Revoke</button>
+  </div>`).join("");
+}
+$("pub-list").addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-pub-revoke]");if(!b)return;
+  const p=PUBS[+b.dataset.pubRevoke];if(!p)return;
+  await fetch("/api/shares/revoke",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:p.token})});
+  loadPubs();
+});
+function openShareSheet(){closeTabTray();$("share-sheet").hidden=false;loadPubs()}
+function closeShareSheet(){$("share-sheet").hidden=true}
+$("pod-share-open").onclick=openShareSheet;
+$("share-sheet-close").onclick=closeShareSheet;
+$("share-sheet").onclick=e=>{if(e.target===$("share-sheet"))closeShareSheet()};
+
+/* Per-tab tray */
+function isTrayOpen(){return !$("tab-tray").hidden}
+function trayTopPx(){
+  const m=$("topbar-mobile"),d=$("topbar-desktop");
+  const bar=(d&&getComputedStyle(d).display!=="none")?d:m;
+  return bar?Math.round(bar.getBoundingClientRect().bottom):56;
+}
+function closeTabTray(){
+  $("tab-tray").hidden=true;
+  ["title-btn","title-btn-desk"].forEach(id=>{const b=$(id);if(b)b.setAttribute("aria-expanded","false")});
+}
+function openTabTray(){
+  closeShareSheet();closeSettingsSheet();closeOverlay();
+  renderTabTray();
+  const t=$("tab-tray");
+  t.style.top=trayTopPx()+"px";
+  t.hidden=false;
+  ["title-btn","title-btn-desk"].forEach(id=>{const b=$(id);if(b)b.setAttribute("aria-expanded","true")});
+}
+function toggleTabTray(){if(isTrayOpen())closeTabTray();else openTabTray()}
+function nightTintLabel(){return babyState.theme==="night"?"On":babyState.theme==="day"?"Off":"Auto"}
+
+function renderTabTray(){
+  const card=$("tab-tray-card");if(!card)return;
+  const id=currentTab();
+  if(id==="baby"){
+    const ssOn=currentPushPrefs().baby_nap_window!==false;
+    card.innerHTML=`<section class="share-sec" aria-label="Baby controls">
+      <h3>Luna · Quick Controls</h3>
+      <div class="push-row">
+        <div class="push-copy"><div class="push-label">Night tint</div><div class="push-desc">Warm amber display mode for late-night check-ins.</div></div>
+        <button class="push-tog" id="tray-night-btn" type="button" aria-checked="${babyState.night?"true":"false"}">${esc(nightTintLabel())}</button>
+      </div>
+      <div class="push-row">
+        <div class="push-copy"><div class="push-label">Nap sweet spot alert</div><div class="push-desc">Notify 5 minutes before Luna's nap sweet spot opens.</div></div>
+        <button class="push-tog" id="tray-ss-alert" type="button" role="switch" aria-checked="${ssOn?"true":"false"}">${ssOn?"On":"Off"}</button>
+      </div>
+      <div class="share-acts" style="margin-top:10px">
+        <button class="share-act" id="tray-baby-refresh" type="button">Refresh baby log</button>
+      </div>
+    </section>`;
+  }else if(id==="podcasts"){
+    const n=PUBS.length;
+    card.innerHTML=`<section class="share-sec" aria-label="Podcasts controls">
+      <h3>Podcasts · Playback &amp; Sharing</h3>
+      <div class="push-row">
+        <div class="push-copy"><div class="push-label">Autoplay next episode</div><div class="push-desc">Automatically start the Up next episode when the current one finishes.</div></div>
+        <button class="push-tog" id="tray-autoplay" type="button" role="switch" aria-checked="${AUTOPLAY?"true":"false"}">${AUTOPLAY?"On":"Off"}</button>
+      </div>
+      <div class="share-acts" style="margin-top:10px">
+        <button class="share-act" id="tray-share-btn" type="button">${n?("Shared ("+n+")"):"Shared links"}</button>
+        <a class="share-act" href="/podcasts/feed.xml" target="_blank" rel="noopener">RSS feed</a>
+      </div>
+    </section>`;
+  }else{
+    card.innerHTML=`<section class="share-sec"><h3>${esc(TITLES[id]||"Dashboard")}</h3>
+      <p class="share-empty">Sample data view · updated just now.</p>
+      <div class="share-acts"><button class="share-act" id="tray-gen-refresh" type="button">Refresh data</button></div>
+    </section>`;
+  }
+}
+
+$("tab-tray-backdrop").onclick=closeTabTray;
+$("title-btn").onclick=e=>{e.stopPropagation();toggleTabTray()};
+$("title-btn-desk").onclick=e=>{e.stopPropagation();toggleTabTray()};
+$("tab-tray-card").addEventListener("click",e=>{
+  if(e.target.closest("#tray-night-btn")){postToBaby({t:"baby-theme-toggle"});return}
+  if(e.target.closest("#tray-ss-alert")){
+    const next=!(currentPushPrefs().baby_nap_window!==false);
+    setPushPref("baby_nap_window",next);
+    postToBaby({t:"baby-sweet-spot-sync",enabled:next});
+    renderTabTray();
+    return;
+  }
+  if(e.target.closest("#tray-baby-refresh")){postToBaby({t:"baby-refresh"});closeTabTray();return}
+  if(e.target.closest("#tray-autoplay")){
+    AUTOPLAY=!AUTOPLAY;
+    try{localStorage.setItem("home.podAutoplay.v1",String(AUTOPLAY))}catch(err){}
+    renderTabTray();
+    renderPodcastPlayerCard();
+    return;
+  }
+  if(e.target.closest("#tray-share-btn")){openShareSheet();return}
+  if(e.target.closest("#tray-gen-refresh")){refreshAll();closeTabTray()}
+});
+
+/* Settings > Notifications */
+const PUSH_DEFAULT_TYPES=[
+  {id:"new_podcast",label:"New podcast",description:"When a new episode appears in Podcasts.",default:true},
+  {id:"baby_nap_window",label:"Luna's nap sweet spot",description:"About 5 minutes before her nap sweet spot opens.",default:true},
+  {id:"brief_ready",label:"Morning & afternoon brief",description:"When a scheduled audio brief is ready.",default:true}
+];
+let PUSH_CFG=null, PUSH_PREFS=null;
+try{PUSH_PREFS=JSON.parse(localStorage.getItem("home.pushPrefs.v1")||"null")}catch(e){}
+function currentPushPrefs(){
+  const types=(PUSH_CFG&&PUSH_CFG.types)||PUSH_DEFAULT_TYPES;
+  const base={};types.forEach(t=>{base[t.id]=t.default!==false});
+  return Object.assign(base,PUSH_PREFS||{});
+}
+function savePrefsLocal(p){
+  PUSH_PREFS=p;
+  try{localStorage.setItem("home.pushPrefs.v1",JSON.stringify(p))}catch(e){}
+}
+async function loadPushConfig(){
+  try{
+    const r=await fetch("/api/push/config",{cache:"no-store"});
+    if(r.ok){
+      PUSH_CFG=await r.json();
+      if(!PUSH_PREFS&&PUSH_CFG.prefs)savePrefsLocal(PUSH_CFG.prefs);
+      return PUSH_CFG;
+    }
+  }catch(e){}
+  return {ok:false,configured:false,mode:"stub",types:PUSH_DEFAULT_TYPES,vapidPublicKey:""};
+}
+function renderPushTypes(){
+  const box=$("push-types");if(!box)return;
+  const types=(PUSH_CFG&&PUSH_CFG.types)||PUSH_DEFAULT_TYPES;
+  const prefs=currentPushPrefs();
+  const allOn=types.some(t=>!!prefs[t.id]);
+  const master=`<div class="push-row push-master">
+    <div class="push-copy">
+      <div class="push-label">All notifications</div>
+      <div class="push-desc">${allOn?"Master switch is on. Toggle to silence every alert on this device.":"All alerts are paused on this device."}</div>
+    </div>
+    <button class="push-tog" type="button" role="switch" aria-checked="${allOn?"true":"false"}" data-push-master="1">${allOn?"On":"Off"}</button>
+  </div>`;
+  const rows=types.map(t=>{
+    const on=!!prefs[t.id];
+    return `<div class="push-row${!allOn?" push-off":""}">
+      <div class="push-copy"><div class="push-label">${esc(t.label)}</div><div class="push-desc">${esc(t.description)}</div></div>
+      <button class="push-tog" type="button" role="switch" aria-checked="${on?"true":"false"}" data-push-type="${esc(t.id)}">${on?"On":"Off"}</button>
+    </div>`;
+  }).join("");
+  box.innerHTML=master+rows;
+}
+async function openSettingsSheet(){
+  closeShareSheet();closeTabTray();closeOverlay();
+  $("settings-sheet").hidden=false;
+  const cfg=await loadPushConfig();
+  const note=$("push-note");
+  if(cfg.mode==="env"){
+    note.textContent="Web Push configured via VAPID environment variables. Toggle master or per-alert switches below.";
+  }else if(cfg.mode==="ephemeral"){
+    note.textContent="Running on localhost with an ephemeral runtime VAPID keypair. Switches work immediately and degrade gracefully without an HTTPS push subscription.";
+  }else{
+    note.textContent="Demo mode (no VAPID keys configured). Notification switches work locally and degrade gracefully.";
+  }
+  renderPushTypes();
+}
+function closeSettingsSheet(){$("settings-sheet").hidden=true}
+async function setPushPref(id,on){
+  const prefs=currentPushPrefs();
+  prefs[id]=!!on;
+  savePrefsLocal(prefs);
+  renderPushTypes();
+  if(id==="baby_nap_window")postToBaby({t:"baby-sweet-spot-sync",enabled:!!on});
+  await fetch("/api/push/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefs})}).catch(()=>{});
+}
+async function setAllPush(on){
+  const types=(PUSH_CFG&&PUSH_CFG.types)||PUSH_DEFAULT_TYPES;
+  const prefs=currentPushPrefs();
+  if(!on){
+    try{localStorage.setItem("home.pushLastOn",JSON.stringify(prefs))}catch(e){}
+    types.forEach(t=>{prefs[t.id]=false});
+  }else{
+    let prev=null;
+    try{prev=JSON.parse(localStorage.getItem("home.pushLastOn")||"null")}catch(e){}
+    if(prev&&types.some(t=>!!prev[t.id]))types.forEach(t=>{prefs[t.id]=!!prev[t.id]});
+    else types.forEach(t=>{prefs[t.id]=true});
+  }
+  savePrefsLocal(prefs);
+  renderPushTypes();
+  postToBaby({t:"baby-sweet-spot-sync",enabled:!!prefs.baby_nap_window});
+  await fetch("/api/push/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefs})}).catch(()=>{});
+}
+$("push-types").addEventListener("click",e=>{
+  const m=e.target.closest("[data-push-master]");
+  if(m){setAllPush(m.getAttribute("aria-checked")!=="true");return}
+  const b=e.target.closest("[data-push-type]");
+  if(b){setPushPref(b.dataset.pushType,b.getAttribute("aria-checked")!=="true")}
+});
+$("push-enable").onclick=async()=>{
+  const note=$("push-note");
+  if(!("Notification" in window)||!navigator.serviceWorker){
+    note.textContent="Browser push notifications are unavailable here; per-alert toggles remain active locally.";
+    return;
+  }
+  const perm=await Notification.requestPermission().catch(()=>"denied");
+  note.textContent=perm==="granted"?"Notification permission granted on localhost.":"Permission "+perm+"; toggles remain active locally.";
+};
+$("push-test").onclick=async()=>{
+  const r=await fetch("/api/push/test",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  const d=await r.json();
+  $("push-note").textContent=d.reason||"Test notification dispatched.";
+};
+$("settings-btn").onclick=e=>{e.stopPropagation();openSettingsSheet()};
+$("settings-btn-desk").onclick=e=>{e.stopPropagation();openSettingsSheet()};
+$("settings-sheet-close").onclick=closeSettingsSheet;
+$("settings-sheet").onclick=e=>{if(e.target===$("settings-sheet"))closeSettingsSheet()};
+
+/* Overlays: Info, Links, More */
+function closeOverlay(){const ov=$("overlay");ov.className="hidden";ov.innerHTML="";ov.onclick=null}
+function openInfo(anchor){
+  const r=anchor?anchor.getBoundingClientRect():{bottom:60,left:12};
+  const top=Math.min(window.innerHeight-150,r.bottom+8);
+  const left=Math.max(12,Math.min(window.innerWidth-332,r.left-220));
+  const ov=$("overlay");ov.className="";
+  ov.innerHTML=`<div class="popover" role="dialog" style="top:${top}px;left:${left}px">${INFO[currentTab()]||""}</div>`;
+  ov.onclick=ev=>{if(!ev.target.closest(".popover"))closeOverlay()};
+}
+$("info-btn").onclick=e=>{e.stopPropagation();openInfo(e.currentTarget)};
+$("info-btn-desk").onclick=e=>{e.stopPropagation();openInfo(e.currentTarget)};
+
+async function openLinksHub(){
+  const r=await fetch("/api/links",{cache:"no-store"});
+  const d=await r.json();
+  LINKS=(d&&d.links)||[];
+  const ov=$("overlay");ov.className="modal-bg";
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="Links"><div class="sheet-handle"></div>
+    <div class="sheet-sec">Demo Links</div>
+    ${LINKS.map(l=>`<a class="sheet-item" href="${esc(l.url)}" target="_blank" rel="noopener"><span>${esc(l.name)}</span></a>`).join("")}
+    <button class="sheet-cancel" type="button" data-close>Close</button>
+  </div>`;
+  ov.onclick=ev=>{if(ev.target===ov||ev.target.closest("[data-close]"))closeOverlay()};
+}
+$("links-btn").onclick=openLinksHub;
+$("desk-links").onclick=openLinksHub;
+
+function openMoreSheet(){
+  const ov=$("overlay");ov.className="modal-bg";
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="More"><div class="sheet-handle"></div>
+    <div class="sheet-sec">Quick Actions</div>
+    <button class="sheet-item" type="button" id="more-settings">Notification Settings</button>
+    <button class="sheet-item" type="button" id="more-shares">Shared Episode Links</button>
+    <button class="sheet-item" type="button" id="more-links">Links Hub</button>
+    <button class="sheet-cancel" type="button" data-close>Cancel</button>
+  </div>`;
+  ov.onclick=ev=>{
+    if(ev.target===ov||ev.target.closest("[data-close]")){closeOverlay();return}
+    if(ev.target.closest("#more-settings")){closeOverlay();openSettingsSheet();return}
+    if(ev.target.closest("#more-shares")){closeOverlay();showTab("podcasts");openShareSheet();return}
+    if(ev.target.closest("#more-links")){closeOverlay();openLinksHub()}
+  };
+}
+
+async function refreshAll(){
+  ["refresh","refresh-desk"].forEach(id=>{if($(id))$(id).classList.add("spin")});
+  try{
+    const pr=await fetch("/api/podcasts",{cache:"no-store"}).then(r=>r.json());
+    if(pr&&pr.episodes){
+      EPS=pr.episodes;
+      if(EPS.length&&!player.src)loadEpisode(0,false);
+      else renderPods();
+    }
+    loadPubs();
+  }finally{
+    ["refresh","refresh-desk"].forEach(id=>{if($(id))$(id).classList.remove("spin")});
+  }
+}
+$("refresh").onclick=refreshAll;
+$("refresh-desk").onclick=refreshAll;
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{});
+}
+
+showTab(tabFromHash());
+refreshAll().then(()=>{
+  const q=location.search;
+  if(/[?&]settings=1/.test(q))openSettingsSheet();
+  if(/[?&]tray=([^&]*)/.test(q)){
+    const tm=RegExp.$1;
+    if(tm&&TITLES[tm])showTab(tm);
+    openTabTray();
+  }
+});
+</script>
+</body>
+</html>

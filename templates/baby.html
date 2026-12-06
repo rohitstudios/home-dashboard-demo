@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Luna — Baby Dashboard</title>
+<style>
+:root{
+  --bg-canvas:#000000;--bg-surface:#1C1C1E;--bg-surface-2:#2C2C2E;
+  --border-hairline:rgba(255,255,255,0.10);
+  --text-primary:#F5F5F7;--text-secondary:#8E8E93;--text-tertiary:#636366;--text-meta:#AEAEB2;
+  --accent:#0A84FF;--positive:#30D158;--warning:#FFD60A;
+  --feed-breast:#32ADE6;--feed-formula:#FFD60A;--feed-nursing:#64D2FF;
+  --sleep-night:#5E5CE6;--sleep-nap:#BF5AF2;
+  --diaper-pee:#30D158;--diaper-poop:#FF9F0A;
+  --growth-baby:#FF375F;--who-50:rgba(255,255,255,0.25);--who-band:rgba(255,255,255,0.10);
+  --bath:#64D2FF;
+}
+[data-theme="night"]{
+  --bg-canvas:#000000;--bg-surface:#101012;--bg-surface-2:#1A1A1D;
+  --border-hairline:rgba(255,149,0,0.16);
+  --text-primary:#E8A87C;--text-secondary:#9A7258;--text-tertiary:#5E4334;--text-meta:#C48B6A;
+  --accent:#E05A47;
+  --feed-breast:#D98A4E;--feed-formula:#C9A05A;--feed-nursing:#D98A4E;
+  --sleep-night:#B06A7A;--sleep-nap:#9A6A7A;
+  --diaper-pee:#8E9E6E;--diaper-poop:#B08A4A;
+  --growth-baby:#D05A6E;--who-50:rgba(232,168,124,0.28);--who-band:rgba(232,168,124,0.10);
+  --bath:#C48B6A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg-canvas)!important;color:var(--text-primary);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;overflow-x:hidden}
+body{padding:10px 12px calc(16px + env(safe-area-inset-bottom))!important}
+html.embed body{padding:6px 12px 16px!important}
+main{max-width:1120px;margin:0 auto}
+@media(min-width:1100px){main{padding:8px 32px 24px}}
+h1{font-size:28px;line-height:1.1;font-weight:700;margin:0;letter-spacing:-.02em}
+h2{font-size:16px;font-weight:600;margin:0;color:var(--text-primary)}
+.sub{color:var(--text-secondary);font-size:12px;margin-top:2px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.title-row{display:flex;align-items:center;gap:8px}
+.age-pill{font-size:12px;font-weight:600;color:var(--text-secondary);background:var(--bg-surface);
+  border:0.5px solid var(--border-hairline);border-radius:999px;padding:3px 8px}
+.hdr-actions{display:flex;gap:4px;align-items:center}
+.icon-btn{appearance:none;border:0;background:transparent;color:var(--accent);width:44px;height:44px;padding:0;
+  display:grid;place-items:center;position:relative;cursor:pointer;border-radius:50%}
+.icon-btn::after{content:"";position:absolute;width:34px;height:34px;border-radius:50%;background:var(--bg-surface-2);z-index:0}
+.icon-btn svg{width:18px;height:18px;position:relative;z-index:1}
+
+.subnav{position:sticky;top:0;z-index:8;display:flex;padding:3px;background:var(--bg-surface);
+  border-radius:10px;margin:0 0 12px;border:0.5px solid var(--border-hairline)}
+.subnav button{flex:1;border:0;background:transparent;color:var(--text-secondary);font:600 13px/36px inherit;
+  min-height:40px;border-radius:8px;cursor:pointer;padding:0 4px}
+.subnav button[aria-selected="true"]{background:var(--bg-surface-2);color:var(--text-primary)}
+
+.banner{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;background:var(--bg-surface);
+  border:0.5px solid var(--border-hairline);border-left:3px solid var(--sleep-nap);border-radius:14px;
+  padding:12px 14px;margin:0 0 12px;flex-wrap:wrap}
+.banner .st{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.banner .st .dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--sleep-night);box-shadow:0 0 8px var(--sleep-night)}
+.banner .st.awake .dot{background:var(--feed-breast);box-shadow:0 0 8px var(--feed-breast)}
+.banner .nx{font-size:13px;color:var(--text-secondary);text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:430px){
+  .banner .nx{text-align:left;flex:1 0 100%}
+}
+.ww-row{flex:1 0 100%;min-width:0}
+.ww-bar{position:relative;height:8px;border-radius:4px;background:var(--bg-surface-2);overflow:hidden;margin:2px 0 7px}
+.ww-range{position:absolute;top:0;bottom:0;background:var(--sleep-nap);opacity:.26}
+.ww-sweet{position:absolute;top:0;bottom:0;border-left:1.5px solid var(--sleep-nap);border-right:1.5px solid var(--sleep-nap);background:rgba(191,90,242,0.22)}
+.ww-fill{position:absolute;left:0;top:2px;height:4px;border-radius:2px;background:var(--sleep-nap)}
+.ww-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary)}
+.ww-st{color:var(--text-primary);font-weight:600}
+.ww-wins{font-size:12.5px;color:var(--text-secondary);font-variant-numeric:tabular-nums;margin-top:2px}
+.ww-wins b{color:var(--text-primary);font-weight:600}
+.alert-pill{display:inline-flex;align-items:center;gap:6px;border:0.5px solid var(--border-hairline);
+  background:var(--bg-surface-2);color:var(--text-secondary);border-radius:999px;padding:5px 10px;
+  font-size:12px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.alert-pill[aria-pressed="true"]{background:rgba(191,90,242,0.18);color:var(--sleep-nap);border-color:rgba(191,90,242,0.45)}
+.alert-pill svg{width:13px;height:13px;flex:0 0 13px}
+
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+@media(min-width:900px){.hero{grid-template-columns:repeat(4,1fr)}}
+.hero-card{appearance:none;border:0.5px solid var(--border-hairline);background:var(--bg-surface);
+  border-radius:16px;padding:13px 14px;min-width:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.hero-card:active{background:var(--bg-surface-2);transform:scale(.98)}
+.hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.hero-k{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--text-secondary)}
+.hero-top-r{display:flex;align-items:center;gap:4px}
+.hero-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center}
+.hero-ico svg{width:15px;height:15px}
+.hero-chev{width:14px;height:14px;color:var(--text-tertiary)}
+.hero-val{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.15}
+.hero-sub{font-size:12.5px;color:var(--text-meta);margin-top:4px;line-height:1.3}
+.hero-stack{font-size:12.5px;color:var(--text-primary);display:flex;flex-direction:column;gap:2px;margin-top:2px;font-variant-numeric:tabular-nums}
+
+.card{background:var(--bg-surface);border:0.5px solid var(--border-hairline);border-radius:16px;padding:14px;margin:0 0 12px;overflow:hidden}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.chart-label{font-size:13px;color:var(--text-secondary)}
+.chart-val{font-size:14px;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--text-secondary);margin:0 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.seg{display:inline-flex;background:var(--bg-surface-2);border-radius:8px;padding:2px}
+.seg button{border:0;background:transparent;color:var(--text-secondary);font:600 12px/24px inherit;padding:0 10px;min-height:28px;border-radius:6px;cursor:pointer}
+.seg button.on,.seg button[aria-pressed="true"]{background:#636366;color:#fff}
+
+.tl-track{position:relative;padding:8px 0;margin:-8px 0;cursor:pointer}
+.tl-bar{position:relative;height:26px;border-radius:8px;background:var(--bg-surface-2);overflow:visible}
+.tl-hit{position:absolute;top:0;height:42px;border:0;padding:0;margin:0;background:transparent;cursor:pointer;z-index:4}
+.tl-hit-tick{width:24px;transform:translateX(-50%)}
+.tl-block{position:absolute;top:4px;height:18px;border-radius:4px;background:var(--sleep-night)}
+.tl-block.nap{background:var(--sleep-nap)}
+.tl-feed{position:absolute;top:2px;width:3px;height:22px;background:var(--feed-breast);border-radius:1px;transform:translateX(-50%);z-index:1}
+.tl-diaper{position:absolute;top:7px;width:7px;height:12px;border-radius:2px;background:var(--diaper-pee);transform:translateX(-50%);z-index:1}
+.tl-diaper.dirty{background:var(--diaper-poop)}
+.tl-diaper.both{background:linear-gradient(180deg,var(--diaper-pee) 50%,var(--diaper-poop) 50%)}
+.tl-axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-tertiary);margin-top:4px;font-variant-numeric:tabular-nums}
+.tl-detail{margin-top:8px;background:var(--bg-surface-2);border-radius:10px;padding:10px 12px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}
+.chip{flex:0 0 auto;height:34px;padding:0 12px;border-radius:14px;border:0.5px solid var(--border-hairline);
+  background:var(--bg-surface-2);color:var(--text-secondary);font:600 12.5px/34px inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:rgba(10,132,255,0.18);color:var(--accent);border-color:transparent}
+.chip.sleep[aria-pressed="true"]{background:rgba(191,90,242,0.18);color:var(--sleep-nap)}
+.chip.feed[aria-pressed="true"]{background:rgba(50,173,230,0.18);color:var(--feed-breast)}
+.chip.diaper[aria-pressed="true"]{background:rgba(48,209,88,0.18);color:var(--diaper-pee)}
+
+.list{border:0.5px solid var(--border-hairline);border-radius:14px;overflow:hidden;background:var(--bg-surface)}
+.list .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border-bottom:0.5px solid var(--border-hairline);min-width:0}
+.list .item:last-child{border-bottom:0}
+.item-l{min-width:0;display:flex;align-items:center;gap:10px}
+.kind-dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:var(--text-secondary)}
+.kind-dot.feed{background:var(--feed-breast)}
+.kind-dot.sleep{background:var(--sleep-nap)}
+.kind-dot.diaper{background:var(--diaper-pee)}
+.kind-dot.growth{background:var(--growth-baby)}
+.item-t{font-size:14.5px;font-weight:600;color:var(--text-primary)}
+.item-s{font-size:12.5px;color:var(--text-secondary);margin-top:1px}
+.item-r{text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+.item-r .pri{font-size:14px;font-weight:600;color:var(--text-primary)}
+.item-r .sec{font-size:12px;color:var(--text-secondary);margin-top:1px}
+.drill-back{appearance:none;border:0;background:transparent;color:var(--accent);font:600 16px/1.2 inherit;
+  min-height:44px;padding:0 8px 2px 0;display:inline-flex;align-items:center;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+select{font:inherit;padding:8px 10px;min-height:40px;border-radius:10px;border:0.5px solid var(--border-hairline);background:var(--bg-surface-2);color:var(--text-primary)}
+.cap{color:var(--text-tertiary);font-size:12.5px;margin:6px 0 0}
+.more{display:block;width:100%;margin-top:8px;border:0;background:transparent;color:var(--accent);font:600 14px inherit;min-height:40px;cursor:pointer}
+</style>
+</head>
+<body>
+<script>if(/(?:^|[?&])embed=1(?:&|$)/.test(location.search))document.documentElement.classList.add("embed");</script>
+<main id="app">Loading…</main>
+<script>
+"use strict";
+const BOOT=/*BOOT*/null;
+const DATA=BOOT.data||[], CURVES=BOOT.curves||{}, REFRESHED=BOOT.refreshed||"";
+const BABY_NAME=BOOT.baby_name||"Luna", AGE_DAYS=Number(BOOT.age_days||52), AGE_LABEL=BOOT.age_label||"7w 3d";
+const PCT_LABELS=["3rd","15th","50th","85th","97th"], LB_PER_KG=1/0.45359237, IN_PER_CM=1/2.54, ML_PER_OZ=29.5735;
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const GROWTH=DATA.filter(e=>e[1]==="G");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ord=p=>{const r=Math.round(p);const s=r%100>=11&&r%100<=13?"th":r%10===1?"st":r%10===2?"nd":r%10===3?"rd":"th";return r+s};
+const lbOz=kg=>{const t=Math.round(kg*LB_PER_KG*16);return Math.floor(t/16)+" lb "+(t%16)+" oz"};
+const dayLabel=d=>MON[Number(d.slice(5,7))-1]+" "+Number(d.slice(8,10));
+const clock=t=>{const h=Number(t.slice(11,13));return (h%12===0?12:h%12)+":"+t.slice(14,16)+(h<12?" AM":" PM")};
+const mins=t=>Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10),+t.slice(11,13),+t.slice(14,16))/60000;
+const fromMins=m=>new Date(m*60000).toISOString().slice(0,16);
+const hm=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m"};
+
+function babyNow(){
+  if(BOOT.now_iso) return new Date(BOOT.now_iso);
+  return new Date();
+}
+function nowMins(){
+  const d=babyNow();
+  return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes())/60000;
+}
+const TODAY=BOOT.today||new Date().toISOString().slice(0,10);
+
+const SLEEPS=DATA.filter(e=>e[1]==="S").map(e=>{
+  const s=mins(String(e[0]));
+  return {s,e:e[2]?mins(String(e[2])):s+Number(e[3]),active:Number(e[4])===1,start:String(e[0]),end:e[2]?String(e[2]):""};
+}).sort((a,b)=>a.s-b.s);
+const WAKES=SLEEPS.slice(1).map((x,i)=>({from:SLEEPS[i].e,to:x.s,len:x.s-SLEEPS[i].e})).filter(w=>w.len>0);
+
+const days=(()=>{
+  const map={};
+  const get=date=>map[date]||(map[date]={date,breast:0,formula:0,bottles:0,nurse:0,nurseMin:0,pees:0,poops:0,diapers:0,sleepMin:0,sleeps:0,nightMin:0,napMin:0});
+  for(const e of DATA){
+    if(e[1]==="G"||e[1]==="A")continue;
+    const d=get(String(e[0]).slice(0,10));
+    if(e[1]==="B"){d.bottles++;if(e[3]==="Formula")d.formula+=Number(e[2]);else d.breast+=Number(e[2])}
+    else if(e[1]==="N"){d.nurse++;d.nurseMin+=Number(e[2])+Number(e[3])}
+    else if(e[1]==="D"){d.diapers++;if(e[2]==="pee"||e[2]==="both")d.pees++;if(e[2]==="poo"||e[2]==="both")d.poops++}
+    else if(e[1]==="S")d.sleeps++;
+  }
+  for(const sl of SLEEPS){
+    let cur=sl.s;
+    while(cur<sl.e){
+      const date=fromMins(cur).slice(0,10);
+      const end=Math.min(sl.e,mins(date+"T00:00")+1440);
+      let t=cur;
+      while(t<end){
+        const hh=+fromMins(t).slice(11,13),mm=+fromMins(t).slice(14,16),tod=hh*60+mm;
+        const night=tod>=19*60||tod<7*60;
+        const boundary=night?(tod>=19*60?mins(date+"T00:00")+1440+7*60:mins(date+"T07:00")):mins(date+"T19:00");
+        const nxt=Math.min(end,boundary),dur=nxt-t;
+        if(night)get(date).nightMin+=dur;else get(date).napMin+=dur;
+        t=nxt;
+      }
+      get(date).sleepMin+=end-cur;
+      cur=end;
+    }
+  }
+  get(TODAY);
+  return Object.values(map).filter(d=>d.date<=TODAY).sort((a,b)=>a.date<b.date?-1:1);
+})();
+
+const S={
+  unit:"oz",
+  sel:days.some(d=>d.date===TODAY)?TODAY:days[days.length-1].date,
+  showSleep:true,showFeeds:true,showDiapers:true,
+  ovFilter:"all",
+  act:{},
+  tab:(localStorage.getItem("baby.subtab")||"overview"),
+  range:14,
+  gmetric:"weight",
+  theme:localStorage.getItem("baby.theme")||"auto",
+  sweetSpotAlert:localStorage.getItem("baby.sweetSpotAlert")!=="false",
+  drill:null,
+  tlSel:null
+};
+if(!["overview","trends","growth","log"].includes(S.tab))S.tab="overview";
+
+const conv=ml=>S.unit==="oz"?ml/ML_PER_OZ:ml;
+const fmt=ml=>S.unit==="oz"?(ml/ML_PER_OZ).toFixed(1)+" oz":Math.round(ml)+" mL";
+const relDur=m=>{m=Math.max(0,Math.round(m));if(m<60)return m+"m";const h=Math.floor(m/60),r=m%60;return r?h+"h "+r+"m":h+"h"};
+const relAgo=t=>{
+  const m=Math.round(nowMins()-mins(String(t)));
+  if(m<1)return "just now";
+  if(m<60)return m+"m ago";
+  const h=Math.floor(m/60),r=m%60;
+  return r?h+"h "+r+"m ago":h+"h ago";
+};
+const median=xs=>{if(!xs.length)return null;const a=xs.slice().sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const avg=ws=>ws.reduce((a,w)=>a+w.len,0)/ws.length;
+const longest=ws=>Math.max(...ws.map(w=>w.len));
+const wakesFor=date=>WAKES.filter(w=>fromMins(w.from).slice(0,10)===date);
+
+function isNightNow(){
+  if(S.theme==="night")return true;
+  if(S.theme==="day")return false;
+  const h=babyNow().getHours();
+  return h>=22||h<6;
+}
+function applyTheme(){document.documentElement.setAttribute("data-theme",isNightNow()?"night":"day")}
+function toggleBabyTheme(){
+  if(S.theme==="auto")S.theme=isNightNow()?"day":"night";
+  else if(S.theme==="night")S.theme="day";
+  else S.theme="auto";
+  try{localStorage.setItem("baby.theme",S.theme)}catch(e){}
+}
+function notifyParent(){
+  if(window.parent===window)return;
+  try{
+    window.parent.postMessage({
+      t:"baby-state",
+      age:AGE_LABEL,
+      synced:REFRESHED.split(",").pop().trim(),
+      theme:S.theme,
+      night:isNightNow(),
+      sweetSpotAlert:S.sweetSpotAlert
+    },location.origin);
+  }catch(e){}
+}
+
+function feedSessions(data){
+  const ev=(data||[]).filter(e=>e[1]==="B"||e[1]==="N").slice().sort((a,b)=>mins(String(a[0]))-mins(String(b[0])));
+  const out=[];
+  for(let i=0;i<ev.length;i++){
+    const e=ev[i],st=mins(String(e[0]));
+    if(e[1]==="N"&&ev[i+1]&&ev[i+1][1]==="B"){
+      const endN=st+(+e[2]||0)+(+e[3]||0);
+      if(mins(String(ev[i+1][0]))-endN<=30){out.push({start:st,events:[e,ev[i+1]]});i++;continue}
+    }
+    out.push({start:st,events:[e]});
+  }
+  return out;
+}
+function clockSpan(lo,hi){
+  const s=clock(fromMins(lo)),e=clock(fromMins(hi));
+  return s.slice(-2)===e.slice(-2)?s.slice(0,-3)+"–"+e:s+"–"+e;
+}
+function lastOf(types){for(let i=DATA.length-1;i>=0;i--)if(types.includes(DATA[i][1]))return DATA[i];return null}
+function diaperKind(d){if(!d)return "—";const m=String(d[2]);return m==="both"?"Wet & Dirty":m==="pee"?"Wet":m==="poo"?"Dirty":m}
+
+function sweetSpotModel(){
+  const now=nowMins();
+  const lastSleep=SLEEPS[SLEEPS.length-1];
+  const active=SLEEPS.find(s=>s.active);
+  const awakeFor=active?0:(lastSleep?now-lastSleep.e:0);
+  // Age-matched range for ~7w: 45–90m; personalized sweet spot: 60–80m
+  const rangeMin=45, rangeMax=90, sweetLo=60, sweetHi=80;
+  const wokeAt=lastSleep?lastSleep.e:now;
+  let status, countdown;
+  if(active){
+    status="Sleeping";
+    countdown="Nap in progress";
+  }else if(awakeFor<sweetLo){
+    const rem=Math.round(sweetLo-awakeFor);
+    status="Sweet spot in "+relDur(rem);
+    countdown="Opens "+clock(fromMins(wokeAt+sweetLo))+" · window "+clockSpan(wokeAt+sweetLo,wokeAt+sweetHi);
+  }else if(awakeFor<=sweetHi){
+    const rem=Math.round(sweetHi-awakeFor);
+    status="In nap sweet spot · "+relDur(rem)+" left";
+    countdown="Window "+clockSpan(wokeAt+sweetLo,wokeAt+sweetHi);
+  }else{
+    status="Past sweet spot by "+relDur(awakeFor-sweetHi);
+    countdown="Watch for sleepy cues";
+  }
+  return {awakeFor,rangeMin,rangeMax,sweetLo,sweetHi,wokeAt,status,countdown,active:!!active};
+}
+
+function heroModel(){
+  const today=days.find(d=>d.date===TODAY)||days[days.length-1];
+  const sessions=feedSessions(DATA);
+  const lastSess=sessions[sessions.length-1];
+  const lastDiaper=lastOf(["D"]);
+  const lastNap=SLEEPS.filter(s=>!s.active).pop();
+  const ww=sweetSpotModel();
+  const now=nowMins();
+
+  let feedDetail="No feeds logged";
+  if(lastSess){
+    const ev=lastSess.events, t=clock(fromMins(lastSess.start));
+    const n=ev.find(x=>x[1]==="N"), b=ev.find(x=>x[1]==="B");
+    if(n&&b) feedDetail=t+" · nursed + "+fmt(+b[2]);
+    else if(n) feedDetail=t+" · nursed (L "+n[2]+"m · R "+n[3]+"m)";
+    else if(b) feedDetail=t+" · "+fmt(+b[2])+" "+(b[3]||"bottle").toLowerCase();
+  }
+  let nextFeedLine="";
+  if(lastSess){
+    const lo=lastSess.start+120, hi=lastSess.start+180;
+    if(now<lo) nextFeedLine="Next feed "+clockSpan(lo,hi)+" (in "+relDur(lo-now)+")";
+    else if(now<=hi) nextFeedLine="Feed window now · by "+clock(fromMins(hi));
+    else nextFeedLine="Past feed window by "+relDur(now-hi);
+  }
+  return {
+    today,
+    lastFeedAgo:lastSess?relAgo(fromMins(lastSess.start)):"—",
+    feedDetail,
+    nextFeedLine,
+    lastSleepVal:ww.active?"Asleep":"Awake "+relDur(ww.awakeFor),
+    sleepDetail:(lastNap?"Last nap "+relDur(lastNap.e-lastNap.s)+" · ":"")+"Today "+hm(today.sleepMin),
+    lastDiaperAgo:lastDiaper?relAgo(lastDiaper[0]):"—",
+    lastDiaperSub:(lastDiaper?clock(String(lastDiaper[0])):"—")+" · "+diaperKind(lastDiaper),
+    ww
+  };
+}
+
+function icon(name){
+  const p={
+    feed:'<path d="M8 3c2 3 2 6 0 9 3-1 6 1 6 5 0 3-2 5-4 5s-4-2-4-5c0-5 4-8 2-14z" fill="currentColor"/>',
+    sleep:'<path d="M14 4a7 7 0 1 0 6 10A8 8 0 0 1 14 4z" fill="currentColor"/>',
+    diaper:'<path d="M4 7h16v4c0 5-3 8-8 8s-8-3-8-8V7zm3-2h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    today:'<rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4M4 10h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+  }[name]||"";
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+}
+const CHEV='<svg class="hero-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+
+function renderBanner(m){
+  const w=m.ww;
+  const scale=110;
+  const pc=v=>(Math.min(scale,Math.max(0,v))/scale*100).toFixed(1);
+  const bellLabel=S.sweetSpotAlert?"5m alert: On":"5m alert: Off";
+  return `<div class="banner" id="baby-banner">
+    <div class="st awake"><span class="dot"></span><span>Awake · ${esc(relDur(w.awakeFor))}</span></div>
+    ${m.nextFeedLine?`<div class="nx">${esc(m.nextFeedLine)}</div>`:""}
+    <div class="ww-row">
+      <div class="ww-bar" aria-label="Nap sweet spot progress">
+        <div class="ww-range" style="left:${pc(w.rangeMin)}%;width:${pc(w.rangeMax-w.rangeMin)}%"></div>
+        <div class="ww-sweet" style="left:${pc(w.sweetLo)}%;width:${pc(w.sweetHi-w.sweetLo)}%"></div>
+        <div class="ww-fill" style="width:${pc(w.awakeFor)}%"></div>
+      </div>
+      <div class="ww-line">
+        <div>
+          <div class="ww-st" id="sweet-spot-countdown">${esc(w.status)}</div>
+          <div class="ww-wins">${esc(w.countdown)}</div>
+        </div>
+        <button type="button" class="alert-pill" id="sweet-spot-toggle" data-toggle-alert="1" aria-pressed="${S.sweetSpotAlert?"true":"false"}">${BELL}<span>${esc(bellLabel)}</span></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderHero(m){
+  const t=m.today;
+  const totalVol=t.breast+t.formula;
+  const todayLines=`<div class="hero-stack">
+    <span>${esc(fmt(totalVol)+" · "+t.bottles+" bottles")}</span>
+    <span>${esc(t.nurse+"× nursed · "+t.diapers+" diapers")}</span>
+    <span>${esc((t.sleepMin?hm(t.sleepMin):"0h 00m")+" sleep")}</span>
+  </div>`;
+  return `<div class="hero" id="baby-hero">
+    <button type="button" class="hero-card" data-drill="feed"><div class="hero-top"><span class="hero-k">LAST FEED</span><span class="hero-top-r"><span class="hero-ico" style="background:rgba(50,173,230,.18);color:var(--feed-breast)">${icon("feed")}</span>${CHEV}</span></div><div class="hero-val">${esc(m.lastFeedAgo)}</div><div class="hero-sub">${esc(m.feedDetail)}</div></button>
+    <button type="button" class="hero-card" data-drill="sleep"><div class="hero-top"><span class="hero-k">LAST SLEEP</span><span class="hero-top-r"><span class="hero-ico" style="background:rgba(191,90,242,.18);color:var(--sleep-nap)">${icon("sleep")}</span>${CHEV}</span></div><div class="hero-val">${esc(m.lastSleepVal)}</div><div class="hero-sub">${esc(m.sleepDetail)}</div></button>
+    <button type="button" class="hero-card" data-drill="diaper"><div class="hero-top"><span class="hero-k">LAST DIAPER</span><span class="hero-top-r"><span class="hero-ico" style="background:rgba(48,209,88,.18);color:var(--diaper-pee)">${icon("diaper")}</span>${CHEV}</span></div><div class="hero-val">${esc(m.lastDiaperAgo)}</div><div class="hero-sub">${esc(m.lastDiaperSub)}</div></button>
+    <button type="button" class="hero-card" data-drill="today"><div class="hero-top"><span class="hero-k">TODAY SO FAR</span><span class="hero-top-r"><span class="hero-ico" style="background:var(--bg-surface-2);color:var(--text-secondary)">${icon("today")}</span>${CHEV}</span></div>${todayLines}</button>
+  </div>`;
+}
+
+function timelineItems(date){
+  const start=mins(date+"T00:00"), end=start+1440;
+  const x=m=>((Math.min(end,Math.max(start,m))-start)/1440*100);
+  const items=[];
+  SLEEPS.filter(s=>s.e>start&&s.s<end).forEach(s=>{
+    const a=Math.max(s.s,start),b=Math.min(s.e,end);
+    const hh=+fromMins((a+b)/2).slice(11,13);
+    const nap=!(hh>=19||hh<7);
+    items.push({kind:"sleep",nap,x0:x(a),x1:Math.max(x(a)+1.0,x(b)),title:nap?"Nap":"Night sleep",lines:[clock(fromMins(s.s))+" – "+clock(fromMins(s.e)),hm(s.e-s.s)]});
+  });
+  DATA.filter(e=>(e[1]==="B"||e[1]==="N")&&mins(String(e[0]))>=start&&mins(String(e[0]))<end).forEach(e=>{
+    const t=mins(String(e[0]));const bottle=e[1]==="B";
+    items.push({kind:"feed",x0:x(t),x1:x(t),title:bottle?("Bottle · "+(e[3]||"milk")):"Nursing",lines:[clock(String(e[0])),bottle?fmt(+e[2]):("L "+e[2]+"m · R "+e[3]+"m")]});
+  });
+  DATA.filter(e=>e[1]==="D"&&mins(String(e[0]))>=start&&mins(String(e[0]))<end).forEach(e=>{
+    const t=mins(String(e[0]));
+    items.push({kind:"diaper",variant:String(e[2]),x0:x(t),x1:x(t),title:"Diaper · "+diaperKind(e),lines:[clock(String(e[0]))]});
+  });
+  return items;
+}
+
+function renderTimeline(date){
+  const items=timelineItems(date);
+  window.__tlItems=items;
+  const marks=items.map(it=>{
+    if(it.kind==="sleep")return `<div class="tl-block${it.nap?" nap":""}" style="left:${it.x0}%;width:${Math.max(1.0,it.x1-it.x0)}%"></div>`;
+    if(it.kind==="feed")return `<div class="tl-feed" style="left:${it.x0}%"></div>`;
+    const v=it.variant==="both"?" both":(it.variant==="poo"?" dirty":"");
+    return `<div class="tl-diaper${v}" style="left:${it.x0}%"></div>`;
+  }).join("");
+  const hits=items.map((it,i)=>it.kind==="sleep"
+    ?`<button type="button" class="tl-hit" data-tl-i="${i}" style="left:${it.x0}%;width:${Math.max(1.0,it.x1-it.x0)}%" aria-label="${esc(it.title)}"></button>`
+    :`<button type="button" class="tl-hit tl-hit-tick" data-tl-i="${i}" style="left:${it.x0}%" aria-label="${esc(it.title)}"></button>`).join("");
+  const selItem=S.tlSel!=null?items[S.tlSel]:null;
+  const detail=selItem?`<div class="tl-detail"><div class="item-t">${esc(selItem.title)}</div><div class="item-s">${esc(selItem.lines.join(" · "))}</div></div>`:"";
+  return `<div class="card"><div class="chart-head"><span class="chart-label">Today's 24-hour timeline</span><span class="chart-val">${esc(dayLabel(date))}</span></div>
+    <div class="tl-track"><div class="tl-bar">${marks}</div>${hits}</div>
+    <div class="tl-axis"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>${detail}</div>`;
+}
+
+function logRow(e){
+  const t=clock(String(e[0]));
+  if(e[1]==="S"){
+    const hh=+String(e[0]).slice(11,13);
+    const nap=!(hh>=19||hh<7);
+    return {t,ago:relAgo(e[2]||e[0]),title:nap?"Nap":"Night sleep",sub:clock(String(e[0]))+" – "+clock(String(e[2])),pri:hm(+e[3]),cls:"sleep"};
+  }
+  if(e[1]==="B")return {t,ago:relAgo(e[0]),title:"Bottle · "+(e[3]||"milk"),sub:t,pri:fmt(+e[2]),cls:"feed"};
+  if(e[1]==="N")return {t,ago:relAgo(e[0]),title:"Nursing",sub:t+" · ended "+e[4],pri:"L "+e[2]+"m · R "+e[3]+"m",cls:"feed"};
+  if(e[1]==="D")return {t,ago:relAgo(e[0]),title:"Diaper · "+diaperKind(e),sub:t,pri:e[3]||e[4]||"—",cls:"diaper"};
+  if(e[1]==="G")return {t:dayLabel(String(e[0])),ago:"",title:"Growth · "+e[9],sub:"Age "+e[2]+"d",pri:lbOz(+e[3]),cls:"growth"};
+  return {t,ago:"",title:"Bath",sub:t,pri:"—",cls:"bath"};
+}
+
+function renderRecentLog(){
+  const todayRows=DATA.filter(e=>e[1]!=="G"&&e[1]!=="A").slice().reverse().filter(e=>{
+    if(S.ovFilter==="feed")return e[1]==="B"||e[1]==="N";
+    if(S.ovFilter==="sleep")return e[1]==="S";
+    if(S.ovFilter==="diaper")return e[1]==="D";
+    return true;
+  }).slice(0,6);
+  const filters=[["all","All",""],["feed","Feeds","feed"],["sleep","Sleep","sleep"],["diaper","Diapers","diaper"]].map(([k,l,c])=>
+    `<button type="button" class="chip ${c}" data-ovf="${k}" aria-pressed="${S.ovFilter===k?"true":"false"}">${l}</button>`).join("");
+  const rowsHtml=todayRows.map(e=>{
+    const r=logRow(e);
+    return `<div class="item"><div class="item-l"><span class="kind-dot ${r.cls}"></span><div><div class="item-t">${esc(r.title)}</div><div class="item-s">${esc(r.sub)}</div></div></div><div class="item-r"><div class="pri">${esc(r.pri)}</div><div class="sec">${esc(r.ago)}</div></div></div>`;
+  }).join("");
+  return `<div class="card"><div class="chart-head"><h2>Recent Feeds &amp; Sleep</h2><span class="chart-label">${esc(BABY_NAME)} · ${esc(AGE_LABEL)}</span></div>
+    <div class="chips">${filters}</div>
+    <div class="list">${rowsHtml||'<div class="item"><div class="item-s">No matching entries.</div></div>'}</div></div>`;
+}
+
+function bars(title,sub,labels,series,unitLabel){
+  const n=labels.length,W=640,H=170,L=36,R=8,T=10,B=24;
+  const totals=labels.map((_,i)=>series.reduce((s,x)=>s+(+x.values[i]||0),0));
+  const hi=Math.max(1,Math.ceil(Math.max(...totals,1)/4)*4);
+  const bw=(W-L-R)/Math.max(1,n), sy=v=>T+(1-v/hi)*(H-T-B), every=Math.max(1,Math.ceil(n/7));
+  let s=`<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">`;
+  for(let t=0;t<=hi;t+=hi/2){
+    s+=`<line x1="${L}" x2="${W-R}" y1="${sy(t)}" y2="${sy(t)}" stroke="rgba(255,255,255,0.08)"/><text x="${L-4}" y="${sy(t)+4}" text-anchor="end" font-size="11" fill="#636366">${Math.round(t)}${unitLabel}</text>`;
+  }
+  labels.forEach((lab,i)=>{
+    let base=0;
+    series.forEach(x=>{
+      const v=+x.values[i]||0, y0=sy(base), y1=sy(base+v); base+=v;
+      s+=`<rect x="${L+i*bw+bw*.18}" width="${bw*.64}" y="${y1}" height="${Math.max(0,y0-y1)}" rx="2" fill="${x.color}"/>`;
+    });
+    if(i%every===0||i===n-1)s+=`<text x="${L+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#636366">${esc(lab)}</text>`;
+  });
+  s+=`</svg>`;
+  const leg=`<div class="legend">${series.map(x=>`<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join("")}</div>`;
+  return `<div class="card"><div class="chart-head"><div><h2>${esc(title)}</h2><div class="chart-label">${esc(sub)}</div></div></div>${leg}${s}</div>`;
+}
+
+function renderTrends(){
+  const sl=days.slice(-S.range);
+  const labels=sl.map(d=>dayLabel(d.date));
+  const milk=bars("Daily bottle milk","Breast milk & formula",labels,[
+    {name:"Breast milk",values:sl.map(d=>conv(d.breast)),color:"var(--feed-breast)"},
+    {name:"Formula",values:sl.map(d=>conv(d.formula)),color:"var(--feed-formula)"}
+  ]," oz");
+  const sleep=bars("Daily sleep","Night sleep vs daytime naps",labels,[
+    {name:"Night sleep",values:sl.map(d=>d.nightMin/60),color:"var(--sleep-night)"},
+    {name:"Naps",values:sl.map(d=>d.napMin/60),color:"var(--sleep-nap)"}
+  ],"h");
+  const tools=`<div class="row"><div class="seg">${[7,14].map(n=>`<button type="button" data-range="${n}" class="${S.range===n?"on":""}">${n}D</button>`).join("")}</div></div>`;
+  return tools+milk+sleep;
+}
+
+function renderGrowth(){
+  const pts=GROWTH.map(e=>({x:+e[2],y:+e[3]*LB_PER_KG,e}));
+  const c=(CURVES.weight||[]).map(r=>[r[0],...r.slice(1).map(v=>v*LB_PER_KG)]).filter(r=>r[0]<=65);
+  const lo=Math.floor(Math.min(...c.map(r=>r[1]),...pts.map(p=>p.y)));
+  const hi=Math.ceil(Math.max(...c.map(r=>r[5]),...pts.map(p=>p.y)));
+  const W=400,H=200,L=36,R=20,T=12,B=26,sx=d=>L+d/65*(W-L-R),sy=v=>T+(1-(v-lo)/Math.max(1,hi-lo))*(H-T-B);
+  let svg=`<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="WHO Weight Curve">`;
+  for(let t=lo;t<=hi;t+=2) svg+=`<line x1="${L}" x2="${W-R}" y1="${sy(t)}" y2="${sy(t)}" stroke="rgba(255,255,255,0.08)"/><text x="${L-4}" y="${sy(t)+4}" text-anchor="end" font-size="11" fill="#636366">${t}</text>`;
+  [1,3,5].forEach(j=>svg+=`<polyline fill="none" stroke="${j===3?"var(--who-50)":"var(--who-band)"}" stroke-width="${j===3?1.5:1}" ${j===3?"":'stroke-dasharray="4 3"'} points="${c.map(r=>sx(r[0])+","+sy(r[j])).join(" ")}"/>`);
+  if(pts.length>1) svg+=`<polyline fill="none" stroke="var(--growth-baby)" stroke-width="2.2" points="${pts.map(p=>sx(p.x)+","+sy(p.y)).join(" ")}"/>`;
+  pts.forEach(p=>svg+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="4" fill="var(--growth-baby)" stroke="#fff" stroke-width="1.5"/>`);
+  svg+=`</svg>`;
+  const items=GROWTH.slice().reverse().map(e=>`<div class="item"><div class="item-l"><span class="kind-dot growth"></span><div><div class="item-t">Day ${e[2]} · ${esc(e[9])}</div><div class="item-s">${(e[5]*IN_PER_CM).toFixed(1)} in (${ord(e[6])}) · ${e[7]} cm head (${ord(e[8])})</div></div></div><div class="item-r"><div class="pri">${esc(lbOz(+e[3]))}</div><div class="sec">${ord(e[4])} pct</div></div></div>`).join("");
+  return `<div class="card"><div class="chart-head"><h2>Weight vs WHO Percentiles</h2><span class="chart-val">${esc(AGE_LABEL)}</span></div>${svg}</div><div class="card"><h2>Measurements</h2><div class="list" style="margin-top:8px">${items}</div></div>`;
+}
+
+function renderLogTab(){
+  const entries=DATA.filter(e=>String(e[0]).startsWith(S.sel)).filter(e=>{
+    if(e[1]==="S")return S.showSleep;
+    if(e[1]==="D")return S.showDiapers;
+    if(e[1]==="B"||e[1]==="N")return S.showFeeds;
+    return true;
+  }).slice().reverse();
+  const rows=entries.map(e=>{const r=logRow(e);return `<div class="item"><div class="item-l"><span class="kind-dot ${r.cls}"></span><div><div class="item-t">${esc(r.title)}</div><div class="item-s">${esc(r.sub)}</div></div></div><div class="item-r"><div class="pri">${esc(r.pri)}</div></div></div>`}).join("");
+  return `<div class="card"><div class="chart-head"><h2>Daily Log</h2><select id="sel" aria-label="Day">${days.slice().reverse().map(d=>`<option value="${d.date}" ${d.date===S.sel?"selected":""}>${dayLabel(d.date)}</option>`).join("")}</select></div>
+    <div class="chips">${[["showFeeds","Feeds","feed"],["showSleep","Sleep","sleep"],["showDiapers","Diapers","diaper"]].map(([k,l,c])=>`<button type="button" class="chip ${c}" data-tg="${k}" aria-pressed="${S[k]?"true":"false"}">${l}</button>`).join("")}</div>
+    <div class="list">${rows||'<div class="item"><div class="item-s">No entries for selected filters.</div></div>'}</div></div>`;
+}
+
+function drillView(m){
+  const kind=S.drill;
+  const titles={feed:"Today's feeds",sleep:"Today's sleep",diaper:"Today's diapers",today:"Today so far"};
+  const entries=DATA.filter(e=>String(e[0]).startsWith(TODAY)).filter(e=>{
+    if(kind==="feed")return e[1]==="B"||e[1]==="N";
+    if(kind==="sleep")return e[1]==="S";
+    if(kind==="diaper")return e[1]==="D";
+    return e[1]!=="G"&&e[1]!=="A";
+  }).slice().reverse();
+  const rows=entries.map(e=>{const r=logRow(e);return `<div class="item"><div class="item-l"><span class="kind-dot ${r.cls}"></span><div><div class="item-t">${esc(r.title)}</div><div class="item-s">${esc(r.sub)}</div></div></div><div class="item-r"><div class="pri">${esc(r.pri)}</div></div></div>`}).join("");
+  return `<button type="button" class="drill-back" data-drill-back="1">‹ Overview</button>
+    <div class="card"><div class="chart-head"><h2>${esc(titles[kind]||"Today")}</h2><span class="chart-val">${esc(dayLabel(TODAY))}</span></div>
+    <div class="list">${rows||'<div class="item"><div class="item-s">No entries yet today.</div></div>'}</div></div>`;
+}
+
+function render(){
+  applyTheme();
+  const m=heroModel();
+  const subtabs=[["overview","Overview"],["trends","Trends"],["growth","Growth"],["log","Log"]];
+  const subnav=`<div class="subnav" role="tablist">${subtabs.map(([id,l])=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${S.tab===id?"true":"false"}">${l}</button>`).join("")}</div>`;
+  let body="";
+  if(S.tab==="overview") body=S.drill?drillView(m):(renderBanner(m)+renderHero(m)+renderTimeline(TODAY)+renderRecentLog());
+  else if(S.tab==="trends") body=renderTrends();
+  else if(S.tab==="growth") body=renderGrowth();
+  else body=renderLogTab();
+
+  const standaloneHdr=document.documentElement.classList.contains("embed")?"":`<div class="hdr"><div><div class="title-row"><h1>${esc(BABY_NAME)}</h1><span class="age-pill">${esc(AGE_LABEL)}</span></div><div class="sub">Sample baby activity · ${esc(REFRESHED)}</div></div></div>`;
+  document.getElementById("app").innerHTML=standaloneHdr+subnav+`<div id="baby-pane">${body}</div>`;
+  notifyParent();
+}
+
+function toggleSweetSpotAlert(){
+  S.sweetSpotAlert=!S.sweetSpotAlert;
+  try{localStorage.setItem("baby.sweetSpotAlert",String(S.sweetSpotAlert))}catch(e){}
+  fetch("/api/push/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prefs:{baby_nap_window:S.sweetSpotAlert}})}).catch(()=>{});
+  if(window.parent!==window){
+    try{window.parent.postMessage({t:"baby-sweet-spot-alert",enabled:S.sweetSpotAlert},location.origin)}catch(e){}
+  }
+  render();
+}
+
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest("[data-tab],[data-drill],[data-drill-back],[data-ovf],[data-range],[data-tg],[data-tl-i],[data-toggle-alert]");
+  if(!t)return;
+  if(t.dataset.toggleAlert){toggleSweetSpotAlert();return}
+  if(t.dataset.tab){S.drill=null;S.tlSel=null;S.tab=t.dataset.tab;try{localStorage.setItem("baby.subtab",S.tab)}catch(e){}}
+  else if(t.dataset.drill){S.drill=t.dataset.drill}
+  else if(t.dataset.drillBack){S.drill=null}
+  else if(t.dataset.ovf){S.ovFilter=t.dataset.ovf}
+  else if(t.dataset.range){S.range=+t.dataset.range}
+  else if(t.dataset.tg){S[t.dataset.tg]=!S[t.dataset.tg]}
+  else if(t.dataset.tlI!=null){const i=+t.dataset.tlI;S.tlSel=(S.tlSel===i)?null:i}
+  render();
+});
+document.addEventListener("change",ev=>{if(ev.target.id==="sel"){S.sel=ev.target.value;render()}});
+window.addEventListener("message",ev=>{
+  if(ev.origin!==location.origin||!ev.data)return;
+  if(ev.data.t==="baby-state-please"){notifyParent()}
+  else if(ev.data.t==="baby-theme-toggle"){toggleBabyTheme();render()}
+  else if(ev.data.t==="baby-sweet-spot-sync"){S.sweetSpotAlert=!!ev.data.enabled;try{localStorage.setItem("baby.sweetSpotAlert",String(S.sweetSpotAlert))}catch(e){};render()}
+  else if(ev.data.t==="baby-refresh"){location.reload()}
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Core app runs on Python 3.10+ standard library only.
+# Optional dependencies for live Web Push encryption and tests:
+# cryptography>=42.0.0
+# pywebpush>=2.0.0
